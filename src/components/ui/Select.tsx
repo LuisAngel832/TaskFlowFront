@@ -49,10 +49,11 @@ export function Select<T extends string>({
   const shape = compact
     ? 'border-transparent bg-transparent pr-7 pl-7.5 font-medium'
     : `${box} pr-8 ${start}`
+  const background = compact ? `${TAG} ${tag}` : ''
 
   return (
     <span
-      className={`relative inline-flex w-full items-center transition-colors ${text} ${compact ? `${TAG} ${tag}` : ''} ${className}`}
+      className={`relative inline-flex w-full items-center transition-colors ${text} ${background} ${className}`}
     >
       <select
         className={`relative ${controlBase} ${controlHeight} appearance-none ${shape}`}
