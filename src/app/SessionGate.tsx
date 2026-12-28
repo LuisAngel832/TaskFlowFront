@@ -1,0 +1,45 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { ErrorState, Text } from '@/components/ui'
+import { withNext } from '@/features/auth/next-path'
+import { useCurrentUser, useToken } from '@/features/auth/queries'
+import { getSessionEnd } from '@/services/session'
+import { ApiError } from '@/services/types/error'
+
+/** Sin sesión lleva al acceso y recuerda la página, salvo que el usuario la haya cerrado. */
+export function SessionGate() {
+  const token = useToken()
+  const { pathname, search } = useLocation()
+
+  if (!token) {
+    const next = getSessionEnd() === 'signed-out' ? '/' : `${pathname}${search}`
+    return <Navigate to={withNext('/login', next)} replace />
+  }
+  // Otro token puede ser otro usuario: se empieza de cero.
+  return <Session key={token} />
+}
+
+function Session() {
+  const { data, error, isFetching, refetch } = useCurrentUser()
+
+  if (data) return <Outlet />
+
+  // Un 401 cierra la sesión en query-client.ts y SessionGate redirige.
+  if (error && !(error instanceof ApiError && error.status === 401)) {
+    return (
+      <main className="mx-auto max-w-xl py-16">
+        <ErrorState
+          title="No se pudo abrir TaskFlow"
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      </main>
+    )
+  }
+
+  return (
+    <Text role="status" tone="muted" className="p-5">
+      Comprobando la sesión…
+    </Text>
+  )
+}
