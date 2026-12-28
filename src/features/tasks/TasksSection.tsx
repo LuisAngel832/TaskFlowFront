@@ -14,7 +14,12 @@ interface TasksSectionProps {
   onCreate: () => void
 }
 
-export function TasksSection({ projectId, isOwner, onOpen, onCreate }: TasksSectionProps) {
+export function TasksSection({
+  projectId,
+  isOwner,
+  onOpen,
+  onCreate,
+}: Readonly<TasksSectionProps>) {
   const { data: tasks, error, isFetching, refetch } = useTasks(projectId)
   const changeStatus = useChangeStatus(projectId)
   const [params, setParams] = useSearchParams()

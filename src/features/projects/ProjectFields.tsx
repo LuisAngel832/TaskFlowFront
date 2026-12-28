@@ -7,7 +7,7 @@ interface ProjectFieldsProps {
   descriptionRequired?: boolean
 }
 
-export function ProjectFields({ form, descriptionRequired }: ProjectFieldsProps) {
+export function ProjectFields({ form, descriptionRequired }: Readonly<ProjectFieldsProps>) {
   const {
     control,
     register,

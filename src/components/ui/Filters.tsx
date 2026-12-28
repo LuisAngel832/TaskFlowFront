@@ -3,7 +3,7 @@ import { targetHeight } from './control'
 import { Select } from './Select'
 
 /** Barra superior de un `Panel`: pestañas a la izquierda y selectores a la derecha. */
-export function FilterBar({ tabs, children }: { tabs: ReactNode; children: ReactNode }) {
+export function FilterBar({ tabs, children }: Readonly<{ tabs: ReactNode; children: ReactNode }>) {
   return (
     <div className="flex flex-col gap-2 border-b border-line px-4 pt-1 pb-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5 @4xl:py-2">
       {tabs}
@@ -28,12 +28,11 @@ export function FilterTabs<T extends string>({
   counts,
   value,
   onChange,
-}: FilterTabsProps<T>) {
+}: Readonly<FilterTabsProps<T>>) {
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={label}
-      className="flex flex-wrap justify-between gap-x-2 @md:justify-start @md:gap-x-4 @4xl:gap-x-5"
+      className="flex min-w-0 flex-wrap justify-between gap-x-2 @md:justify-start @md:gap-x-4 @4xl:gap-x-5"
     >
       {options.map((option) => (
         <button
@@ -47,7 +46,7 @@ export function FilterTabs<T extends string>({
           {counts && <span className="font-mono text-sm">{counts[option]}</span>}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 }
 
@@ -56,7 +55,10 @@ interface FilterSelectProps<T extends string>
   label: string
 }
 
-export function FilterSelect<T extends string>({ label, ...props }: FilterSelectProps<T>) {
+export function FilterSelect<T extends string>({
+  label,
+  ...props
+}: Readonly<FilterSelectProps<T>>) {
   return (
     <label className="flex min-w-0 flex-col gap-1 text-sm text-muted @md:flex-row @md:items-center @md:gap-2">
       {label}

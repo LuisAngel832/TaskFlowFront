@@ -27,7 +27,7 @@ function AbandonSection({
   confirmLabel,
   icon,
   abandon,
-}: AbandonSectionProps) {
+}: Readonly<AbandonSectionProps>) {
   const navigate = useNavigate()
   const { confirming, confirm, cancel } = useConfirmation<'abandon'>()
   const leave = useAbandonProject(projectId, abandon, () => navigate('/', { replace: true }))
@@ -61,7 +61,7 @@ function AbandonSection({
   )
 }
 
-export function DeleteSection({ project }: { project: Project }) {
+export function DeleteSection({ project }: Readonly<{ project: Project }>) {
   return (
     <AbandonSection
       projectId={project.id}
@@ -75,7 +75,7 @@ export function DeleteSection({ project }: { project: Project }) {
   )
 }
 
-export function LeaveSection({ project, userId }: { project: Project; userId: number }) {
+export function LeaveSection({ project, userId }: Readonly<{ project: Project; userId: number }>) {
   return (
     <AbandonSection
       projectId={project.id}

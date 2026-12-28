@@ -10,7 +10,7 @@ interface BadgeProps {
 }
 
 /** Valor de un conjunto cerrado: icono y texto, sin caja ni color de fondo. */
-export function Badge({ icon, label, children }: BadgeProps) {
+export function Badge({ icon, label, children }: Readonly<BadgeProps>) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <Icon icon={icon} tone="muted" />

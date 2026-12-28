@@ -24,7 +24,7 @@ interface MemberSheetProps {
   onClose: () => void
 }
 
-export function MemberSheet({ projectId, member, canManage, onClose }: MemberSheetProps) {
+export function MemberSheet({ projectId, member, canManage, onClose }: Readonly<MemberSheetProps>) {
   const { confirming, confirm, cancel } = useConfirmation<'remove' | 'transfer'>()
   const removeMember = useRemoveMember(projectId)
   const transferProject = useTransferProject(projectId)

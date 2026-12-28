@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { targetHeight } from './control'
 
-export function TextLink({ to, children }: { to: string; children: ReactNode }) {
+export function TextLink({ to, children }: Readonly<{ to: string; children: ReactNode }>) {
   return (
     <Link
       to={to}

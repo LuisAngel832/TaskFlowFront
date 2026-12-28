@@ -18,7 +18,7 @@ export const loginSchema = z.object({
     .string()
     .trim()
     .min(1, EMAIL_EMPTY)
-    .regex(/^\S+@\S+$/, { message: EMAIL_INVALID, abort: true }),
+    .regex(/^[^\s@]+@\S+$/, { message: EMAIL_INVALID, abort: true }),
   password: z.string().refine((value) => value.trim() !== '', PASSWORD_EMPTY),
 })
 

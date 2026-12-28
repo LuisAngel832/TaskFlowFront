@@ -26,7 +26,7 @@ export function Button({
   disabled,
   children,
   ...props
-}: ButtonProps) {
+}: Readonly<ButtonProps>) {
   return (
     <button
       type={type}
@@ -52,7 +52,7 @@ interface IconButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'a
   size?: ComponentProps<typeof Icon>['size']
 }
 
-export function IconButton({ icon, label, size = 'md', ...props }: IconButtonProps) {
+export function IconButton({ icon, label, size = 'md', ...props }: Readonly<IconButtonProps>) {
   return (
     <Button variant="ghost" aria-label={label} {...props}>
       <Icon icon={icon} size={size} />

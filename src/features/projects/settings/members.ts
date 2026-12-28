@@ -24,5 +24,5 @@ export const addMemberSchema = z.object({
     .string()
     .trim()
     .min(1, 'El correo electrónico no puede estar vacío')
-    .regex(/^\S+@\S+$/, { message: 'Debe ser un correo electrónico válido', abort: true }),
+    .regex(/^[^\s@]+@\S+$/, { message: 'Debe ser un correo electrónico válido', abort: true }),
 })

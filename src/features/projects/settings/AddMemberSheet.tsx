@@ -11,7 +11,7 @@ interface AddMemberSheetProps {
   onClose: () => void
 }
 
-export function AddMemberSheet({ projectId, onClose }: AddMemberSheetProps) {
+export function AddMemberSheet({ projectId, onClose }: Readonly<AddMemberSheetProps>) {
   const addMember = useAddMember(projectId)
   const {
     register,

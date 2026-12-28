@@ -17,37 +17,52 @@ function ExistingTask({
   taskId,
   isOwner,
   onClose,
-}: Omit<TaskSheetProps, 'taskParam'> & { taskId: number }) {
+}: Readonly<Omit<TaskSheetProps, 'taskParam'> & { taskId: number }>) {
   const { data: task, error, isFetching, refetch } = useTask(projectId, taskId)
 
   if (task && isOwner) return <TaskForm projectId={projectId} task={task} onClose={onClose} />
 
-  const status = error instanceof ApiError ? error.status : null
   return (
     <Sheet title="Tarea" reference={`#${taskId}`} onRequestClose={onClose}>
       {task ? (
         <SheetBody>
           <TaskDetails task={task} />
         </SheetBody>
-      ) : status === 403 || status === 404 ? (
-        <TaskMissing />
-      ) : error ? (
-        <ErrorState
-          title="No se pudo cargar la tarea"
-          error={error}
-          onRetry={() => void refetch()}
-          retrying={isFetching}
-        />
       ) : (
-        <SheetBody>
-          <div role="status" aria-label="Cargando tarea" className="flex flex-col gap-5">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-9 w-full" />
-          </div>
-        </SheetBody>
+        <TaskPending error={error} onRetry={() => void refetch()} retrying={isFetching} />
       )}
     </Sheet>
+  )
+}
+
+interface TaskPendingProps {
+  error: Error | null
+  onRetry: () => void
+  retrying: boolean
+}
+
+/** Mientras no hay tarea: carga, error con reintento o tarea que no se puede ver. */
+function TaskPending({ error, onRetry, retrying }: Readonly<TaskPendingProps>) {
+  const status = error instanceof ApiError ? error.status : null
+  if (status === 403 || status === 404) return <TaskMissing />
+  if (error) {
+    return (
+      <ErrorState
+        title="No se pudo cargar la tarea"
+        error={error}
+        onRetry={onRetry}
+        retrying={retrying}
+      />
+    )
+  }
+  return (
+    <SheetBody>
+      <output aria-label="Cargando tarea" className="flex flex-col gap-5">
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-9 w-full" />
+      </output>
+    </SheetBody>
   )
 }
 
@@ -59,7 +74,7 @@ function TaskMissing() {
   )
 }
 
-export function TaskSheet({ projectId, taskParam, isOwner, onClose }: TaskSheetProps) {
+export function TaskSheet({ projectId, taskParam, isOwner, onClose }: Readonly<TaskSheetProps>) {
   if (taskParam === 'new' && isOwner) return <TaskForm projectId={projectId} onClose={onClose} />
 
   const taskId = Number(taskParam)

@@ -7,7 +7,7 @@ import { useChangeStatus } from './queries'
 import { StatusSelect } from './StatusSelect'
 
 /** Vista de un miembro: la API solo le permite cambiar el estado. */
-export function TaskDetails({ task }: { task: Task }) {
+export function TaskDetails({ task }: Readonly<{ task: Task }>) {
   const changeStatus = useChangeStatus(task.projectId)
 
   return (

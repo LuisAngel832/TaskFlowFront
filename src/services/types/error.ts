@@ -6,18 +6,23 @@ export type ApiErrorDetail =
 const NETWORK_MESSAGE = 'No se pudo conectar con el servidor.'
 const VALIDATION_MESSAGE = 'Revisa los campos marcados.'
 
+function messageOf(detail: ApiErrorDetail): string {
+  switch (detail.kind) {
+    case 'http':
+      return detail.message
+    case 'network':
+      return NETWORK_MESSAGE
+    case 'validation':
+      return VALIDATION_MESSAGE
+  }
+}
+
 /** Único error que lanza la capa de servicios. */
 export class ApiError extends Error {
   readonly detail: ApiErrorDetail
 
   constructor(detail: ApiErrorDetail) {
-    super(
-      detail.kind === 'http'
-        ? detail.message
-        : detail.kind === 'network'
-          ? NETWORK_MESSAGE
-          : VALIDATION_MESSAGE,
-    )
+    super(messageOf(detail))
     this.name = 'ApiError'
     this.detail = detail
   }

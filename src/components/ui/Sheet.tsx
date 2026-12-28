@@ -22,7 +22,7 @@ export function Sheet({
   onRequestClose,
   onForcedClose = onRequestClose,
   children,
-}: SheetProps) {
+}: Readonly<SheetProps>) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -85,10 +85,10 @@ export function Sheet({
 }
 
 /** Zona central del panel, con su propio desplazamiento. */
-export function SheetBody({ children }: { children: ReactNode }) {
+export function SheetBody({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">{children}</div>
 }
 
-export function SheetFooter({ children }: { children: ReactNode }) {
+export function SheetFooter({ children }: Readonly<{ children: ReactNode }>) {
   return <footer className="border-t border-line px-5 py-3">{children}</footer>
 }

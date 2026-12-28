@@ -11,7 +11,7 @@ interface PageHeaderProps {
 const LAYOUT =
   'flex flex-col gap-4 px-4 pt-6 pb-5 md:flex-row md:items-start md:justify-between md:px-8 md:pt-8'
 
-export function PageHeader({ title, description, meta, action }: PageHeaderProps) {
+export function PageHeader({ title, description, meta, action }: Readonly<PageHeaderProps>) {
   return (
     <header className={LAYOUT}>
       <div className="min-w-0">
@@ -32,14 +32,14 @@ export function PageHeader({ title, description, meta, action }: PageHeaderProps
   )
 }
 
-export function PageHeaderSkeleton({ label }: { label: string }) {
+export function PageHeaderSkeleton({ label }: Readonly<{ label: string }>) {
   return (
     <header className={LAYOUT}>
-      <div role="status" aria-label={label} className="flex flex-col gap-3">
+      <output aria-label={label} className="flex flex-col gap-3">
         <Skeleton className="h-7 w-56" />
         <Skeleton className="h-4 w-72" />
         <Skeleton className="h-4 w-48" />
-      </div>
+      </output>
     </header>
   )
 }
