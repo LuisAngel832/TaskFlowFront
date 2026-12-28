@@ -10,6 +10,12 @@ interface SelectProps<T extends string> extends Omit<ComponentProps<'select'>, '
   quiet?: boolean
 }
 
+/** Espacio inicial: deja sitio al icono, que sin caja va más pegado al borde. */
+function startPadding(quiet: boolean, hasIcon: boolean) {
+  if (quiet) return 'pl-7'
+  return hasIcon ? 'pl-8.5' : 'pl-3'
+}
+
 export function Select<T extends string>({
   options,
   labels,
@@ -17,11 +23,11 @@ export function Select<T extends string>({
   quiet = false,
   className = '',
   ...props
-}: SelectProps<T>) {
+}: Readonly<SelectProps<T>>) {
   const box = quiet
     ? 'border-transparent bg-transparent pr-6 hover:border-field'
     : `${controlBox} pr-8`
-  const start = quiet ? 'pl-7' : icon ? 'pl-8.5' : 'pl-3'
+  const start = startPadding(quiet, Boolean(icon))
 
   return (
     <span className={`relative inline-flex w-full items-center ${className}`}>

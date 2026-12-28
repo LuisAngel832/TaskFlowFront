@@ -8,7 +8,7 @@ import { ProjectFields } from '../ProjectFields'
 import { useUpdateProject } from '../queries'
 import { SettingsSection } from './SettingsSection'
 
-export function DetailsSection({ project }: { project: Project }) {
+export function DetailsSection({ project }: Readonly<{ project: Project }>) {
   const updateProject = useUpdateProject(project.id)
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(editProjectSchema),

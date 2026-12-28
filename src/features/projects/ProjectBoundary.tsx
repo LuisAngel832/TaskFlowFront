@@ -17,7 +17,7 @@ interface ProjectBoundaryProps {
   children: (context: ProjectContext) => ReactNode
 }
 
-function ProjectUnavailable({ forbidden }: { forbidden: boolean }) {
+function ProjectUnavailable({ forbidden }: Readonly<{ forbidden: boolean }>) {
   return (
     <EmptyState
       title={forbidden ? 'No tienes acceso a este proyecto' : 'Este proyecto no existe'}
@@ -53,7 +53,7 @@ function LoadedProject({ projectId, children }: ProjectBoundaryProps & { project
 }
 
 /** Carga el proyecto de la URL y resuelve los errores comunes a todas sus páginas. */
-export function ProjectBoundary({ children }: ProjectBoundaryProps) {
+export function ProjectBoundary({ children }: Readonly<ProjectBoundaryProps>) {
   const { projectId } = useParams()
   const id = Number(projectId)
   if (!Number.isSafeInteger(id) || id <= 0) return <ProjectUnavailable forbidden={false} />

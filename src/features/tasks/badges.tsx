@@ -17,7 +17,7 @@ const STATUS_ICONS: Record<TaskStatus, LucideIcon> = {
   DONE: CircleCheck,
 }
 
-export function StatusIcon({ status }: { status: TaskStatus }) {
+export function StatusIcon({ status }: Readonly<{ status: TaskStatus }>) {
   return <Icon icon={STATUS_ICONS[status]} tone={status === 'TO_DO' ? 'muted' : 'accent'} />
 }
 
@@ -27,7 +27,7 @@ const PRIORITY_ICONS: Record<TaskPriority, LucideIcon> = {
   HIGH: ArrowUp,
 }
 
-export function PriorityBadge({ priority }: { priority: TaskPriority }) {
+export function PriorityBadge({ priority }: Readonly<{ priority: TaskPriority }>) {
   return (
     <Badge icon={PRIORITY_ICONS[priority]} label="Prioridad">
       {PRIORITY_LABELS[priority]}

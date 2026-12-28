@@ -6,7 +6,7 @@ import { PriorityBadge } from './badges'
 import { isOverdue } from './filters'
 import { StatusSelect } from './StatusSelect'
 
-function DueDate({ task }: { task: Task }) {
+function DueDate({ task }: Readonly<{ task: Task }>) {
   const overdue = isOverdue(task)
   return (
     <Text
@@ -23,33 +23,34 @@ function DueDate({ task }: { task: Task }) {
   )
 }
 
+type StatusChange = (task: Task, status: TaskStatus) => void
+
+const taskColumns = (onStatusChange: StatusChange): DataListColumn<Task>[] => [
+  {
+    header: 'Prioridad',
+    width: '6rem',
+    cell: (task) => <PriorityBadge priority={task.priority} />,
+  },
+  { header: 'Vence', width: '9rem', cell: (task) => <DueDate task={task} /> },
+  {
+    header: 'Estado',
+    width: '9rem',
+    control: true,
+    cell: (task) => (
+      <StatusSelect quiet task={task} onChange={(status) => onStatusChange(task, status)} />
+    ),
+  },
+]
+
 interface TaskListProps {
   /** Sin datos todavía, muestra el esqueleto. */
   tasks: Task[] | undefined
   onOpen: (taskId: string) => void
-  onStatusChange: (task: Task, status: TaskStatus) => void
+  onStatusChange: StatusChange
 }
 
-export function TaskList({ tasks, onOpen, onStatusChange }: TaskListProps) {
-  const columns = useMemo<DataListColumn<Task>[]>(
-    () => [
-      {
-        header: 'Prioridad',
-        width: '6rem',
-        cell: (task) => <PriorityBadge priority={task.priority} />,
-      },
-      { header: 'Vence', width: '9rem', cell: (task) => <DueDate task={task} /> },
-      {
-        header: 'Estado',
-        width: '9rem',
-        control: true,
-        cell: (task) => (
-          <StatusSelect quiet task={task} onChange={(status) => onStatusChange(task, status)} />
-        ),
-      },
-    ],
-    [onStatusChange],
-  )
+export function TaskList({ tasks, onOpen, onStatusChange }: Readonly<TaskListProps>) {
+  const columns = useMemo(() => taskColumns(onStatusChange), [onStatusChange])
 
   return (
     <DataList

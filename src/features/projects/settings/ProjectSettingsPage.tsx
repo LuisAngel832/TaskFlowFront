@@ -5,7 +5,7 @@ import { DeleteSection, LeaveSection } from './AbandonSection'
 import { DetailsSection } from './DetailsSection'
 import { MembersSection } from './MembersSection'
 
-function ProjectSettings({ project, isOwner }: ProjectContext) {
+function ProjectSettings({ project, isOwner }: Readonly<ProjectContext>) {
   const { data: user } = useCurrentUser()
 
   if (!project) return <PageHeaderSkeleton label="Cargando ajustes" />

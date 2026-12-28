@@ -18,7 +18,7 @@ export function ConfirmBar({
   loading,
   onConfirm,
   onCancel,
-}: ConfirmBarProps) {
+}: Readonly<ConfirmBarProps>) {
   const cancelRef = useRef<HTMLButtonElement>(null)
   useEffect(() => cancelRef.current?.focus(), [])
 

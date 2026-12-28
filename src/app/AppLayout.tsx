@@ -5,12 +5,14 @@ import { useCurrentUser } from '@/features/auth/queries'
 import { ProjectNav } from '@/features/projects/ProjectNav'
 import { endSession } from '@/services/session'
 
+const renderNav = (onNavigate?: () => void) => <ProjectNav onNavigate={onNavigate} />
+
 export function AppLayout() {
   const { data: user } = useCurrentUser()
   return (
     <AppShell
       brand="TaskFlow"
-      nav={(onNavigate) => <ProjectNav onNavigate={onNavigate} />}
+      nav={renderNav}
       user={user && { name: user.username, email: user.email }}
       userAction={
         <Button variant="ghost" icon={LogOut} onClick={() => endSession('signed-out')}>

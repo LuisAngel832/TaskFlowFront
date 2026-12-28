@@ -14,7 +14,7 @@ interface ProjectFormProps {
   onClose: () => void
 }
 
-export function ProjectForm({ onCreated, onClose }: ProjectFormProps) {
+export function ProjectForm({ onCreated, onClose }: Readonly<ProjectFormProps>) {
   const { confirming, confirm, cancel } = useConfirmation<'discard'>()
   const createProject = useCreateProject()
   const form = useForm<ProjectFormValues>({

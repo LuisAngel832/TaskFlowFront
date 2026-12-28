@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button } from './Button'
 
 /** Superficie de una sección. Su contenido se adapta a este ancho, no al de la ventana. */
-export function Panel({ label, children }: { label: string; children: ReactNode }) {
+export function Panel({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <section
       aria-label={label}
@@ -14,7 +14,10 @@ export function Panel({ label, children }: { label: string; children: ReactNode 
 }
 
 /** Error de una acción dentro del panel; el contenido sigue visible. */
-export function PanelAlert({ children, onDismiss }: { children: ReactNode; onDismiss: () => void }) {
+export function PanelAlert({
+  children,
+  onDismiss,
+}: Readonly<{ children: ReactNode; onDismiss: () => void }>) {
   return (
     <div
       role="alert"

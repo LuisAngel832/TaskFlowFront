@@ -9,7 +9,7 @@ interface AuthLayoutProps {
   children: ReactNode
 }
 
-export function AuthLayout({ title, notice, alternative, children }: AuthLayoutProps) {
+export function AuthLayout({ title, notice, alternative, children }: Readonly<AuthLayoutProps>) {
   return (
     <main className="mx-auto max-w-sm px-4 py-10 md:py-24">
       <title>{`${title} · TaskFlow`}</title>

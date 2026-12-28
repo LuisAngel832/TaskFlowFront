@@ -11,7 +11,7 @@ import { TaskSheet } from '@/features/tasks/TaskSheet'
 import { TasksSection } from '@/features/tasks/TasksSection'
 import { ProjectBoundary, type ProjectContext } from './ProjectBoundary'
 
-function ProjectView({ projectId, project, isOwner }: ProjectContext) {
+function ProjectView({ projectId, project, isOwner }: Readonly<ProjectContext>) {
   const [params, setParams] = useSearchParams()
   const openTask = params.get('task')
 

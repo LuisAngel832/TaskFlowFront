@@ -38,7 +38,7 @@ interface TaskFormProps {
   onClose: () => void
 }
 
-export function TaskForm({ projectId, task, onClose }: TaskFormProps) {
+export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) {
   const { confirming, confirm, cancel } = useConfirmation<'discard' | 'delete'>()
   const createTask = useCreateTask(projectId)
   const updateTask = useUpdateTask(projectId, task?.id ?? 0)

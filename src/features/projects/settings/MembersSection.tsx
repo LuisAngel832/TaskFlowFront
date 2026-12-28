@@ -46,7 +46,7 @@ interface MembersSectionProps {
   isOwner: boolean
 }
 
-export function MembersSection({ project, isOwner }: MembersSectionProps) {
+export function MembersSection({ project, isOwner }: Readonly<MembersSectionProps>) {
   const { data: user } = useCurrentUser()
   const { data, error, isFetching, refetch } = useMembers(project.id)
   const members = useMemo(() => data && toProjectMembers(data, project), [data, project])

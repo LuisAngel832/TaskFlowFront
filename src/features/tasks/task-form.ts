@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { splitApiDate, toCreateDueDate, toUpdateDueDate } from '@/lib/dates'
+import type { FieldError } from '@/lib/form-errors'
 import { ApiError } from '@/services/types/error'
 import {
   TASK_PRIORITIES,
@@ -103,7 +104,7 @@ const MESSAGE_FIELDS: Record<string, keyof TaskFormValues> = {
   'El usuario asignado no es miembro del proyecto': 'assigneeEmail',
 }
 
-export type FormError = [field: keyof TaskFormValues | 'root', message: string]
+export type FormError = FieldError<keyof TaskFormValues>
 
 export function toFormErrors(error: unknown): FormError[] {
   if (!(error instanceof ApiError)) return [['root', 'Ocurrió un error inesperado.']]

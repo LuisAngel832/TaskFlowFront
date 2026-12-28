@@ -10,6 +10,6 @@ interface IconProps {
 }
 
 /** Icono decorativo con el trazo del sistema. El significado va siempre en texto. */
-export function Icon({ icon: Glyph, tone = 'inherit', size = 'sm' }: IconProps) {
+export function Icon({ icon: Glyph, tone = 'inherit', size = 'sm' }: Readonly<IconProps>) {
   return <Glyph aria-hidden size={SIZES[size]} strokeWidth={1.5} className={`shrink-0 ${TONES[tone]}`} />
 }

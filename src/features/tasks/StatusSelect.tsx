@@ -9,7 +9,7 @@ interface StatusSelectProps {
   onChange: (status: TaskStatus) => void
 }
 
-export function StatusSelect({ task, quiet, onChange }: StatusSelectProps) {
+export function StatusSelect({ task, quiet, onChange }: Readonly<StatusSelectProps>) {
   return (
     <Select
       aria-label={`Estado de ${task.taskName}`}

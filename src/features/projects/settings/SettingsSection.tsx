@@ -7,7 +7,7 @@ interface SettingsSectionProps {
   children: ReactNode
 }
 
-export function SettingsSection({ title, description, children }: SettingsSectionProps) {
+export function SettingsSection({ title, description, children }: Readonly<SettingsSectionProps>) {
   return (
     <Panel label={title}>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-5">

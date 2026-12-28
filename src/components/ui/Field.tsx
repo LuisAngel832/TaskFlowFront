@@ -17,7 +17,7 @@ interface FieldProps {
 }
 
 /** Une etiqueta, ayuda y error con su control. */
-export function Field({ label, required, hint, error, children }: FieldProps) {
+export function Field({ label, required, hint, error, children }: Readonly<FieldProps>) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`

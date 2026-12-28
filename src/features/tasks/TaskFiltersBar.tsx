@@ -22,7 +22,7 @@ interface TaskFiltersBarProps {
   onChange: (key: keyof TaskFilters, value: string) => void
 }
 
-export function TaskFiltersBar({ filters, counts, onChange }: TaskFiltersBarProps) {
+export function TaskFiltersBar({ filters, counts, onChange }: Readonly<TaskFiltersBarProps>) {
   return (
     <FilterBar
       tabs={

@@ -44,7 +44,7 @@ export function DataList<T extends { id: number }>({
   loadingLabel,
   title,
   columns,
-}: DataListProps<T>) {
+}: Readonly<DataListProps<T>>) {
   const style = {
     '--columns': ['3.5rem', 'minmax(0,1fr)', ...columns.map(({ width }) => width)].join(' '),
   } as CSSProperties
@@ -56,9 +56,9 @@ export function DataList<T extends { id: number }>({
 
   if (!items) {
     return (
-      <div role="status" aria-label={loadingLabel} style={style} className="divide-y divide-line">
+      <output aria-label={loadingLabel} style={style} className="block divide-y divide-line">
         {SKELETON_TITLES.map((titleWidth) => (
-          <div
+          <span
             key={titleWidth}
             className={`grid items-center gap-3 px-4 py-4 @4xl:h-12 @4xl:px-5 @4xl:py-0 ${GRID}`}
           >
@@ -72,9 +72,9 @@ export function DataList<T extends { id: number }>({
                 }`}
               />
             ))}
-          </div>
+          </span>
         ))}
-      </div>
+      </output>
     )
   }
 

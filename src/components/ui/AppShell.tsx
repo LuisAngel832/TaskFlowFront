@@ -11,7 +11,7 @@ interface NavItemProps {
   children: ReactNode
 }
 
-export function NavItem({ to, onClick, children }: NavItemProps) {
+export function NavItem({ to, onClick, children }: Readonly<NavItemProps>) {
   return (
     <NavLink
       to={to}
@@ -34,7 +34,7 @@ interface AppShellProps {
 }
 
 /** Estructura de la aplicación: barra lateral en escritorio y menú desplegable en móvil. */
-export function AppShell({ brand, nav, user, userAction, children }: AppShellProps) {
+export function AppShell({ brand, nav, user, userAction, children }: Readonly<AppShellProps>) {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 

@@ -15,7 +15,9 @@ const LAYOUT = [
   /^gap(-[xy])?-[\d.]+$/,
   /^-?m[trblxy]?-([\d.]+|auto)$/,
   /^p[trblxy]?-[\d.]+$/,
-  /^(min-|max-)?[wh]-([\d.]+|\d+\/\d+|full|auto|fit|min|max|xs|sm|md|lg|xl|[2-7]xl|prose)$/,
+  /^(min-|max-)?[wh]-([\d.]+|\d+\/\d+)$/,
+  /^(min-|max-)?[wh]-(full|auto|fit|min|max|prose)$/,
+  /^(min-|max-)?[wh]-(xs|sm|md|lg|xl|[2-7]xl)$/,
   /^overflow(-[xy])?-(auto|hidden)$/,
   /^(truncate|wrap-anywhere|whitespace-pre-line)$/,
 ]
