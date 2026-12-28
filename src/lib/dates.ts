@@ -15,7 +15,21 @@ export function splitApiDate(value: string): { date: string; time: string } {
 export const toCreateDueDate = (date: string, time: string) => `${date}T${time}:00`
 export const toUpdateDueDate = (date: string, time: string) => `${date} ${time}:00`
 
+/** Días de calendario que faltan, sin contar las horas ni los cambios de horario. */
+function daysUntil(date: Date, now: Date): number {
+  const day = (value: Date) => Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+  return Math.round((day(date) - day(now)) / 86_400_000)
+}
+
+/** Durante la próxima semana dice cuánto falta; antes y después, la fecha. */
 export function formatDueDate(value: string, now = new Date()): string {
+  const days = daysUntil(new Date(value), now)
+  if (days === 0) return 'Hoy'
+  if (days === 1) return 'Mañana'
+  return days > 1 && days <= 7 ? `En ${days} días` : formatShortDate(value, now)
+}
+
+export function formatShortDate(value: string, now = new Date()): string {
   const date = new Date(value)
   return new Intl.DateTimeFormat('es', {
     day: 'numeric',

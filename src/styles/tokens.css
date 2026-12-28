@@ -10,6 +10,11 @@
   --color-danger: #b91c1c;
   /* Los campos necesitan 3:1 de contraste con el fondo; --color-line no llega. */
   --color-field: #71717a;
+  /* Estados de una tarea: texto e icono sobre su fondo suave. El acento queda para las acciones. */
+  --color-progress: #1d4ed8;
+  --color-progress-soft: #eff4ff;
+  --color-done: #166534;
+  --color-done-soft: #eef6f0;
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -32,4 +37,28 @@
 
   --shadow-*: initial;
   --spacing: 4px;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+  --animate-sheet-right: sheet-right 160ms ease-out;
+  --animate-sheet-left: sheet-left 160ms ease-out;
+  --animate-backdrop: backdrop 160ms ease-out;
+
+  @keyframes sheet-right {
+    from {
+      opacity: 0;
+      transform: translateX(2rem);
+    }
+  }
+  @keyframes sheet-left {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+  @keyframes backdrop {
+    from {
+      opacity: 0;
+    }
+  }
 }

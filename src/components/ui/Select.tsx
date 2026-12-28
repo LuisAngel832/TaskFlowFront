@@ -2,55 +2,79 @@ import { ChevronDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { controlBase, controlBox, controlHeight } from './control'
 
+/** Color del valor elegido. Acompaña siempre a su texto y a su icono. */
+const TONES = {
+  neutral: {
+    text: 'text-ink',
+    box: controlBox,
+    tag: 'before:border-line hover:before:border-field',
+  },
+  progress: {
+    text: 'text-progress',
+    box: 'border-progress bg-progress-soft hover:border-ink',
+    tag: 'before:border-progress-soft before:bg-progress-soft hover:before:border-progress',
+  },
+  done: {
+    text: 'text-done',
+    box: 'border-done bg-done-soft hover:border-ink',
+    tag: 'before:border-done-soft before:bg-done-soft hover:before:border-done',
+  },
+} as const
+export type SelectTone = keyof typeof TONES
+
+/** La etiqueta visible es más baja que el control, que conserva su altura para pulsarlo. */
+const TAG =
+  'before:absolute before:inset-x-0 before:inset-y-1 before:rounded-control before:border before:transition-colors pointer-coarse:before:inset-y-1.5'
+
 interface SelectProps<T extends string> extends Omit<ComponentProps<'select'>, 'children'> {
   options: readonly T[]
   labels: Record<T, string>
   icon?: ReactNode
-  /** Sin caja en reposo: para repetirlo en cada fila de una lista. */
-  quiet?: boolean
-}
-
-/** Espacio inicial: deja sitio al icono, que sin caja va más pegado al borde. */
-function startPadding(quiet: boolean, hasIcon: boolean) {
-  if (quiet) return 'pl-7'
-  return hasIcon ? 'pl-8.5' : 'pl-3'
+  tone?: SelectTone
+  /** Etiqueta compacta: para repetirlo en cada fila de una lista. */
+  compact?: boolean
 }
 
 export function Select<T extends string>({
   options,
   labels,
   icon,
-  quiet = false,
+  tone = 'neutral',
+  compact = false,
   className = '',
   ...props
 }: Readonly<SelectProps<T>>) {
-  const box = quiet
-    ? 'border-transparent bg-transparent pr-6 hover:border-field'
-    : `${controlBox} pr-8`
-  const start = startPadding(quiet, Boolean(icon))
+  const { text, box, tag } = TONES[tone]
+  const start = icon ? 'pl-8.5' : 'pl-3'
+  const shape = compact
+    ? 'border-transparent bg-transparent pr-7 pl-7.5 font-medium'
+    : `${box} pr-8 ${start}`
+  const background = compact ? `${TAG} ${tag}` : ''
 
   return (
-    <span className={`relative inline-flex w-full items-center ${className}`}>
-      {icon && (
-        <span className={`pointer-events-none absolute ${quiet ? 'left-1' : 'left-2.5'}`}>
-          {icon}
-        </span>
-      )}
+    <span
+      className={`relative inline-flex w-full items-center transition-colors ${text} ${background} ${className}`}
+    >
       <select
-        className={`${controlBase} ${controlHeight} appearance-none ${box} ${start}`}
+        className={`relative ${controlBase} ${controlHeight} appearance-none ${shape}`}
         {...props}
       >
         {options.map((option) => (
-          <option key={option} value={option}>
+          <option key={option} value={option} className="bg-surface font-normal text-ink">
             {labels[option]}
           </option>
         ))}
       </select>
+      {icon && (
+        <span className={`pointer-events-none absolute ${compact ? 'left-2' : 'left-2.5'}`}>
+          {icon}
+        </span>
+      )}
       <ChevronDown
         aria-hidden
         size={16}
         strokeWidth={1.5}
-        className={`pointer-events-none absolute text-muted ${quiet ? 'right-1' : 'right-2.5'}`}
+        className={`pointer-events-none absolute ${compact ? 'right-1.5' : 'right-2.5 text-muted'}`}
       />
     </span>
   )

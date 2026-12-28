@@ -18,6 +18,7 @@ import { useConfirmation } from '@/hooks/useConfirmation'
 import { toDateInput } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { TASK_PRIORITIES, TASK_STATUSES, type Task } from '@/services/types/task'
+import { statusLook } from './badges'
 import { PRIORITY_LABELS, STATUS_LABELS } from './labels'
 import { useCreateTask, useDeleteTask, useUpdateTask } from './queries'
 import {
@@ -35,10 +36,12 @@ interface TaskFormProps {
   projectId: number
   /** Sin tarea, el formulario crea una nueva. */
   task?: Task
+  /** El panel ya estaba abierto mientras cargaba la tarea. */
+  instant?: boolean
   onClose: () => void
 }
 
-export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) {
+export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFormProps>) {
   const { confirming, confirm, cancel } = useConfirmation<'discard' | 'delete'>()
   const createTask = useCreateTask(projectId)
   const updateTask = useUpdateTask(projectId, task?.id ?? 0)
@@ -54,7 +57,7 @@ export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) 
     resolver: zodResolver(task ? editTaskSchema : createTaskSchema),
     defaultValues: toFormValues(task),
   })
-  const titleLength = useWatch({ control, name: 'title' }).length
+  const [title, status] = useWatch({ control, name: ['title', 'status'] })
 
   const requestClose = useCallback(() => {
     if (isSubmitting) return
@@ -79,6 +82,7 @@ export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) 
     <Sheet
       title={task ? 'Editar tarea' : 'Nueva tarea'}
       reference={task && `#${task.id}`}
+      instant={instant}
       onRequestClose={requestClose}
       onForcedClose={onClose}
     >
@@ -90,7 +94,7 @@ export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) 
             error={errors.title?.message}
             hint={
               <Text as="span" mono>
-                {titleLength}/{TITLE_MAX}
+                {title.length}/{TITLE_MAX}
               </Text>
             }
           >
@@ -109,6 +113,7 @@ export function TaskForm({ projectId, task, onClose }: Readonly<TaskFormProps>) 
                     {...field}
                     options={TASK_STATUSES}
                     labels={STATUS_LABELS}
+                    {...statusLook(status)}
                     {...register('status')}
                   />
                 )}

@@ -1,13 +1,77 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { Search, X } from 'lucide-react'
+import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { IconButton } from './Button'
 import { targetHeight } from './control'
+import { Input } from './Field'
+import { Icon } from './Icon'
 import { Select } from './Select'
 
-/** Barra superior de un `Panel`: pestañas a la izquierda y selectores a la derecha. */
-export function FilterBar({ tabs, children }: Readonly<{ tabs: ReactNode; children: ReactNode }>) {
+interface FilterBarProps {
+  tabs: ReactNode
+  /** Con buscador, las pestañas ocupan su propia línea. */
+  search?: ReactNode
+  children: ReactNode
+}
+
+/** Barra superior de un `Panel`: pestañas, buscador opcional y selectores a la derecha. */
+export function FilterBar({ tabs, search, children }: Readonly<FilterBarProps>) {
+  const selects = <div className="grid grid-cols-2 gap-3 @md:flex">{children}</div>
+
+  if (search) {
+    return (
+      <div className="border-b border-line">
+        <div className="border-b border-line px-4 pt-1 @4xl:px-5">{tabs}</div>
+        <div className="flex flex-col gap-3 px-4 py-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5">
+          <div className="@4xl:w-72">{search}</div>
+          {selects}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-2 border-b border-line px-4 pt-1 pb-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5 @4xl:py-2">
       {tabs}
-      <div className="grid grid-cols-2 gap-3 @md:flex">{children}</div>
+      {selects}
+    </div>
+  )
+}
+
+interface FilterSearchProps {
+  /** Nombre accesible y texto de ayuda del campo. */
+  label: string
+  value: string
+  onChange: (value: string) => void
+}
+
+/** Búsqueda que filtra mientras se escribe. */
+export function FilterSearch({ label, value, onChange }: Readonly<FilterSearchProps>) {
+  const ref = useRef<HTMLInputElement>(null)
+  const clear = () => {
+    onChange('')
+    ref.current?.focus()
+  }
+
+  return (
+    <div className="relative flex items-center">
+      <span className="pointer-events-none absolute left-2.5 text-muted">
+        <Icon icon={Search} />
+      </span>
+      <Input
+        ref={ref}
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        autoComplete="off"
+        className="pr-11 pl-8.5 [&::-webkit-search-cancel-button]:hidden"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value && (
+        <span className="absolute right-0">
+          <IconButton icon={X} size="sm" label="Borrar búsqueda" onClick={clear} />
+        </span>
+      )}
     </div>
   )
 }
@@ -51,7 +115,7 @@ export function FilterTabs<T extends string>({
 }
 
 interface FilterSelectProps<T extends string>
-  extends Omit<ComponentProps<typeof Select<T>>, 'icon' | 'quiet' | 'aria-label'> {
+  extends Omit<ComponentProps<typeof Select<T>>, 'icon' | 'tone' | 'compact' | 'aria-label'> {
   label: string
 }
 

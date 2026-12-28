@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button, EmptyState, ErrorState, Panel, PanelAlert } from '@/components/ui'
+import { useUrlText } from '@/hooks/useUrlText'
 import { errorMessage } from '@/lib/errors'
-import { applyFilters, readFilters, type TaskFilters } from './filters'
+import { applyFilters, DEFAULT_FILTERS, readFilters, type TaskFilters } from './filters'
 import { useChangeStatus, useTasks } from './queries'
 import { TaskFiltersBar } from './TaskFiltersBar'
 import { TaskList } from './TaskList'
@@ -23,21 +24,25 @@ export function TasksSection({
   const { data: tasks, error, isFetching, refetch } = useTasks(projectId)
   const changeStatus = useChangeStatus(projectId)
   const [params, setParams] = useSearchParams()
-  const filters = useMemo(() => readFilters(params), [params])
+  const urlFilters = useMemo(() => readFilters(params), [params])
+  const [q, setQ] = useUrlText(urlFilters.q)
+  const filters = useMemo(() => ({ ...urlFilters, q }), [urlFilters, q])
   const view = useMemo(() => tasks && applyFilters(tasks, filters), [tasks, filters])
 
-  const updateFilters = (changes: Partial<Record<keyof TaskFilters, string>>) =>
+  const updateFilters = (changes: Partial<Record<keyof TaskFilters, string>>) => {
+    if (changes.q !== undefined) setQ(changes.q)
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
         for (const [key, value] of Object.entries(changes)) {
-          if (value === 'ALL' || value === 'due') next.delete(key)
+          if (value === DEFAULT_FILTERS[key as keyof TaskFilters]) next.delete(key)
           else next.set(key, value)
         }
         return next
       },
       { replace: true },
     )
+  }
 
   const content = () => {
     if (!view && error) {
@@ -73,7 +78,7 @@ export function TasksSection({
         <EmptyState
           title="Ninguna tarea coincide con los filtros"
           action={
-            <Button onClick={() => updateFilters({ status: 'ALL', priority: 'ALL' })}>
+            <Button onClick={() => updateFilters({ status: 'ALL', priority: 'ALL', q: '' })}>
               Quitar filtros
             </Button>
           }
