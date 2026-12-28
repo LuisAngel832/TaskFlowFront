@@ -1,5 +1,5 @@
 const PARAM = 'next'
-const BASE = 'http://app.invalid'
+const BASE = 'https://app.invalid'
 
 /** Destino tras entrar. Solo se aceptan rutas de la propia aplicación. */
 export function readNext(params: URLSearchParams): string {
