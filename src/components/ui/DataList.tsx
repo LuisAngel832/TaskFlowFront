@@ -7,7 +7,7 @@ export interface DataListColumn<T> {
   /** Ancho en la vista de columnas, por ejemplo `6rem`. */
   width: string
   cell: (item: T) => ReactNode
-  /** La celda es un control sin caja: en filas apiladas se alinea a la derecha. */
+  /** La celda es un control: se pulsa aparte de la fila y, apilada, se alinea a la derecha. */
   control?: boolean
 }
 
@@ -30,6 +30,9 @@ interface DataListProps<T extends { id: number }> {
 }
 
 const GRID = '@4xl:grid-cols-(--columns) @4xl:gap-x-4'
+/** El título cubre toda la fila: se abre pulsando en cualquier punto y el foco la rodea entera. */
+const ROW_TARGET =
+  'after:absolute after:inset-0 after:border-l-2 after:border-transparent after:transition-colors hover:after:border-accent focus-visible:outline-none focus-visible:after:rounded-control focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent'
 /** En filas apiladas, el aire va encima del título para que quede cerca de sus datos. */
 const TITLE_PADDING = 'pt-3 pb-1 pointer-coarse:pt-4 @4xl:py-2 @4xl:pointer-coarse:py-3'
 const SKELETON_TITLES = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3']
@@ -50,7 +53,7 @@ export function DataList<T extends { id: number }>({
   } as CSSProperties
 
   const titleClass = (item: T) =>
-    `order-1 rounded-control text-left text-lg font-medium wrap-anywhere underline-offset-4 hover:underline @4xl:order-none @4xl:text-base ${TITLE_PADDING} ${
+    `order-1 text-left text-lg font-medium wrap-anywhere underline-offset-4 hover:underline @4xl:order-none @4xl:text-base ${ROW_TARGET} ${TITLE_PADDING} ${
       title.muted?.(item) ? 'text-muted' : ''
     }`
 
@@ -87,7 +90,7 @@ export function DataList<T extends { id: number }>({
         <span>ID</span>
         <span>{title.header}</span>
         {columns.map(({ header, control }) => (
-          <span key={header} className={control ? 'pl-1' : ''}>
+          <span key={header} className={control ? 'pl-2' : ''}>
             {header}
           </span>
         ))}
@@ -96,7 +99,7 @@ export function DataList<T extends { id: number }>({
         {items.map((item) => (
           <li
             key={item.id}
-            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-1 hover:bg-canvas @4xl:px-5 ${GRID}`}
+            className={`relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-1 transition-colors hover:bg-canvas @4xl:px-5 ${GRID}`}
           >
             <span
               className={`order-2 self-start font-mono text-sm leading-6 text-muted @4xl:order-none @4xl:self-center @4xl:leading-5 ${TITLE_PADDING}`}
@@ -119,7 +122,7 @@ export function DataList<T extends { id: number }>({
             )}
             <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-3 text-sm @4xl:contents @4xl:text-base">
               {columns.map(({ header, control, cell }) => (
-                <div key={header} className={control ? 'ml-auto @4xl:ml-0' : 'flex'}>
+                <div key={header} className={control ? 'relative ml-auto @4xl:ml-0' : 'flex'}>
                   {cell(item)}
                 </div>
               ))}

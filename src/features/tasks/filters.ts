@@ -14,15 +14,24 @@ export interface TaskFilters {
   status: TaskStatus | 'ALL'
   priority: TaskPriority | 'ALL'
   sort: TaskSort
+  /** Texto buscado en el título. */
+  q: string
 }
+
+export const DEFAULT_FILTERS: TaskFilters = { status: 'ALL', priority: 'ALL', sort: 'due', q: '' }
 
 export function readFilters(params: URLSearchParams): TaskFilters {
   return {
-    status: oneOf(TASK_STATUSES, params.get('status')) ?? 'ALL',
-    priority: oneOf(TASK_PRIORITIES, params.get('priority')) ?? 'ALL',
-    sort: oneOf(TASK_SORTS, params.get('sort')) ?? 'due',
+    status: oneOf(TASK_STATUSES, params.get('status')) ?? DEFAULT_FILTERS.status,
+    priority: oneOf(TASK_PRIORITIES, params.get('priority')) ?? DEFAULT_FILTERS.priority,
+    sort: oneOf(TASK_SORTS, params.get('sort')) ?? DEFAULT_FILTERS.sort,
+    q: params.get('q') ?? DEFAULT_FILTERS.q,
   }
 }
+
+/** Sin mayúsculas ni tildes: «diseno» encuentra «Diseño». */
+const normalize = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 const byDue = (a: Task, b: Task) => a.dueDate.localeCompare(b.dueDate) || a.id - b.id
 
@@ -35,12 +44,16 @@ const COMPARATORS: Record<TaskSort, (a: Task, b: Task) => number> = {
 
 export interface TaskView {
   visible: Task[]
-  /** Recuento por estado tras aplicar el filtro de prioridad. */
+  /** Recuento por estado tras aplicar la búsqueda y el filtro de prioridad. */
   counts: Record<TaskStatus | 'ALL', number>
 }
 
-export function applyFilters(tasks: Task[], { status, priority, sort }: TaskFilters): TaskView {
-  const matching = priority === 'ALL' ? tasks : tasks.filter((task) => task.priority === priority)
+export function applyFilters(tasks: Task[], { status, priority, sort, q }: TaskFilters): TaskView {
+  const text = normalize(q)
+  const matching = tasks.filter(
+    (task) =>
+      (priority === 'ALL' || task.priority === priority) && normalize(task.taskName).includes(text),
+  )
   const counts = { ALL: matching.length, TO_DO: 0, IN_PROGRESS: 0, DONE: 0 }
   for (const task of matching) counts[task.status] += 1
 

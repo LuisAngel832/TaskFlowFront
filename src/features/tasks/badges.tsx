@@ -7,7 +7,8 @@ import {
   CircleDot,
   type LucideIcon,
 } from 'lucide-react'
-import { Badge, Icon } from '@/components/ui'
+import type { ComponentProps } from 'react'
+import { Badge, Icon, type SelectTone } from '@/components/ui'
 import type { TaskPriority, TaskStatus } from '@/services/types/task'
 import { PRIORITY_LABELS } from './labels'
 
@@ -17,19 +18,29 @@ const STATUS_ICONS: Record<TaskStatus, LucideIcon> = {
   DONE: CircleCheck,
 }
 
-export function StatusIcon({ status }: Readonly<{ status: TaskStatus }>) {
-  return <Icon icon={STATUS_ICONS[status]} tone={status === 'TO_DO' ? 'muted' : 'accent'} />
+const STATUS_TONES: Record<TaskStatus, SelectTone> = {
+  TO_DO: 'neutral',
+  IN_PROGRESS: 'progress',
+  DONE: 'done',
 }
 
-const PRIORITY_ICONS: Record<TaskPriority, LucideIcon> = {
-  LOW: ArrowDown,
-  MEDIUM: ArrowRight,
-  HIGH: ArrowUp,
+/** Icono y color de un estado, para el `Select` que lo muestra. */
+export const statusLook = (status: TaskStatus) => ({
+  icon: <Icon icon={STATUS_ICONS[status]} />,
+  tone: STATUS_TONES[status],
+})
+
+type Emphasis = ComponentProps<typeof Badge>['emphasis']
+
+const PRIORITY_LOOKS: Record<TaskPriority, { icon: LucideIcon; emphasis: Emphasis }> = {
+  LOW: { icon: ArrowDown, emphasis: 'subtle' },
+  MEDIUM: { icon: ArrowRight, emphasis: 'normal' },
+  HIGH: { icon: ArrowUp, emphasis: 'strong' },
 }
 
 export function PriorityBadge({ priority }: Readonly<{ priority: TaskPriority }>) {
   return (
-    <Badge icon={PRIORITY_ICONS[priority]} label="Prioridad">
+    <Badge label="Prioridad" {...PRIORITY_LOOKS[priority]}>
       {PRIORITY_LABELS[priority]}
     </Badge>
   )

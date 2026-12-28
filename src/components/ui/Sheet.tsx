@@ -7,6 +7,8 @@ interface SheetProps {
   /** Identificador junto al título, por ejemplo `#12`. */
   reference?: string
   side?: 'left' | 'right'
+  /** Sin transición de entrada: sustituye a otro panel que ya estaba abierto. */
+  instant?: boolean
   /** Petición de cierre: Escape, clic fuera o botón Cerrar. Quien lo usa decide si se cierra. */
   onRequestClose: () => void
   /** El navegador ha cerrado el diálogo sin pasar por `onRequestClose`. */
@@ -19,6 +21,7 @@ export function Sheet({
   title,
   reference,
   side = 'right',
+  instant = false,
   onRequestClose,
   onForcedClose = onRequestClose,
   children,
@@ -58,6 +61,11 @@ export function Sheet({
     }
   }, [onRequestClose, onForcedClose])
 
+  const entrance = {
+    right: 'animate-sheet-right backdrop:animate-backdrop',
+    left: 'animate-sheet-left backdrop:animate-backdrop',
+  }[side]
+
   return (
     <dialog
       ref={ref}
@@ -66,7 +74,7 @@ export function Sheet({
         side === 'right'
           ? 'right-0 left-auto w-full border-line md:w-112 md:border-l'
           : 'left-0 w-72 border-r border-line'
-      }`}
+      } ${instant ? '' : entrance}`}
     >
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">

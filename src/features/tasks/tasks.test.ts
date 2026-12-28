@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/services/types/error'
 import type { Task } from '@/services/types/task'
+import { formatDueDate } from '@/lib/dates'
 import { applyFilters, isOverdue, readFilters } from './filters'
 import {
   createTaskSchema,
@@ -45,6 +46,28 @@ describe('filtros', () => {
 
   it('ignora valores desconocidos en la URL', () => {
     expect(ids('status=NOPE&priority=x&sort=y')).toHaveLength(3)
+  })
+
+  it('busca en el título sin distinguir tildes ni mayúsculas, y el recuento lo respeta', () => {
+    const named = [
+      task(1, { taskName: 'Diseño de la portada' }),
+      task(2, { taskName: 'Revisar DISEÑO', status: 'DONE' }),
+      task(3, { taskName: 'Textos legales' }),
+    ]
+    const search = (q: string) => applyFilters(named, readFilters(new URLSearchParams({ q })))
+    expect(search(' diseno ').counts).toEqual({ ALL: 2, TO_DO: 1, IN_PROGRESS: 0, DONE: 1 })
+    expect(search('').visible).toHaveLength(3)
+    expect(search('.*').visible).toEqual([])
+  })
+
+  it('el vencimiento es relativo solo durante la próxima semana', () => {
+    const now = new Date('2026-12-27T23:30')
+    const due = (date: string) => formatDueDate(`${date}T00:15`, now)
+    expect(due('2026-12-27')).toBe('Hoy')
+    expect(due('2026-12-28')).toBe('Mañana')
+    expect(due('2027-01-03')).toBe('En 7 días')
+    expect(due('2027-01-04')).toBe('4 ene 2027')
+    expect(due('2026-12-26')).toBe('26 dic')
   })
 
   it('una tarea hecha nunca está vencida', () => {

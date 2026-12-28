@@ -1,4 +1,4 @@
-import { FilterBar, FilterSelect, FilterTabs } from '@/components/ui'
+import { FilterBar, FilterSearch, FilterSelect, FilterTabs } from '@/components/ui'
 import { TASK_PRIORITIES, TASK_STATUSES } from '@/services/types/task'
 import { TASK_SORTS, type TaskFilters, type TaskView } from './filters'
 import { PRIORITY_LABELS } from './labels'
@@ -33,6 +33,13 @@ export function TaskFiltersBar({ filters, counts, onChange }: Readonly<TaskFilte
           counts={counts}
           value={filters.status}
           onChange={(status) => onChange('status', status)}
+        />
+      }
+      search={
+        <FilterSearch
+          label="Buscar por título"
+          value={filters.q}
+          onChange={(q) => onChange('q', q)}
         />
       }
     >

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { EmptyState, ErrorState, Sheet, SheetBody, Skeleton } from '@/components/ui'
 import { ApiError } from '@/services/types/error'
 import { useTask } from './queries'
@@ -19,8 +20,11 @@ function ExistingTask({
   onClose,
 }: Readonly<Omit<TaskSheetProps, 'taskParam'> & { taskId: number }>) {
   const { data: task, error, isFetching, refetch } = useTask(projectId, taskId)
+  const [waited] = useState(!task)
 
-  if (task && isOwner) return <TaskForm projectId={projectId} task={task} onClose={onClose} />
+  if (task && isOwner) {
+    return <TaskForm projectId={projectId} task={task} instant={waited} onClose={onClose} />
+  }
 
   return (
     <Sheet title="Tarea" reference={`#${taskId}`} onRequestClose={onClose}>
