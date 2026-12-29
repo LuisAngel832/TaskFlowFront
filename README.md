@@ -16,6 +16,21 @@ La aplicación se abre en `http://localhost:5173`, el origen que la API admite p
 
 La sesión se guarda en el navegador y dura lo que el token de la API: 240 minutos.
 
+## Docker
+
+Con la API en marcha en `http://localhost:8080`:
+
+```bash
+docker compose up -d --build
+```
+
+La aplicación se abre en `http://localhost:8082`. nginx sirve la web y reenvía `/api` a la API, así que no hay que configurar CORS.
+
+| Variable | Valor por defecto |
+|---|---|
+| `FRONT_PORT` | `8082` |
+| `API_URL`, sin barra final | `http://host.docker.internal:8080` |
+
 ## Comprobaciones
 
 ```bash

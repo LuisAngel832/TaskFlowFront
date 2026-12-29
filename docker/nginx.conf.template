@@ -1,0 +1,32 @@
+# ${API_URL} lo sustituye la imagen de nginx al arrancar.
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    location /api/ {
+        proxy_pass ${API_URL};
+        # Con el mismo Host que ve el navegador, la API no lo trata como otro origen.
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # El nombre lleva un hash del contenido. "expires" conserva las cabeceras de arriba.
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # Las rutas las resuelve la aplicación. index.html se revalida siempre.
+    location / {
+        expires -1;
+        try_files $uri /index.html;
+    }
+}
