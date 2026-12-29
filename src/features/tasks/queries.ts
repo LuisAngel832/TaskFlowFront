@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseMutationOptions,
+} from '@tanstack/react-query'
 import { taskService } from '@/services/task.service'
 import type {
   CreateTaskRequest,
@@ -40,28 +46,59 @@ function patchTask(client: QueryClient, projectId: number, taskId: number, patch
   )
 }
 
-export function useChangeStatus(projectId: number) {
-  const client = useQueryClient()
+export interface StatusChange {
+  task: Task
+  status: TaskStatus
+}
+
+/** Último estado que consta en la API de las tareas con cambios en curso: a él se vuelve si fallan. */
+const confirmedStatus = new Map<number, TaskStatus>()
+
+export function changeStatusOptions(
+  client: QueryClient,
+  projectId: number,
+): UseMutationOptions<Task, Error, StatusChange> {
   const mutationKey = ['change-status', projectId]
-  return useMutation({
+  const hasLaterChange = (taskId: number) =>
+    client.getMutationCache().findAll({
+      mutationKey,
+      status: 'pending',
+      predicate: ({ state }) => (state.variables as StatusChange | undefined)?.task.id === taskId,
+    }).length > 1
+
+  return {
     mutationKey,
     // En cola: si salieran a la vez, un cambio anterior podría llegar después y pisar al último.
     scope: { id: mutationKey.join(':') },
-    mutationFn: ({ task, status }: { task: Task; status: TaskStatus }) =>
+    mutationFn: ({ task, status }) =>
       taskService.changeStatus(task.id, { status }),
     onMutate: async ({ task, status }) => {
+      if (!confirmedStatus.has(task.id)) confirmedStatus.set(task.id, task.status)
       await client.cancelQueries({ queryKey: taskKeys.list(projectId) })
       patchTask(client, projectId, task.id, { status })
     },
-    // Solo se revierte esta tarea: puede haber otros cambios en curso.
-    onError: (_error, { task }) =>
-      patchTask(client, projectId, task.id, { status: task.status }),
+    onSuccess: (_updated, { task, status }) => {
+      confirmedStatus.set(task.id, status)
+    },
+    // Solo se revierte esta tarea, y no si ya se ha vuelto a mover: ese cambio sigue en cola.
+    onError: (_error, { task }) => {
+      if (hasLaterChange(task.id)) return
+      patchTask(client, projectId, task.id, {
+        status: confirmedStatus.get(task.id) ?? task.status,
+      })
+    },
     // Solo recarga el último de la cola, para no mostrar un estado intermedio.
-    onSettled: () =>
-      client.isMutating({ mutationKey }) === 1
+    onSettled: (_updated, _error, { task }) => {
+      if (!hasLaterChange(task.id)) confirmedStatus.delete(task.id)
+      return client.isMutating({ mutationKey }) === 1
         ? client.invalidateQueries({ queryKey: taskKeys.list(projectId) })
-        : undefined,
-  })
+        : undefined
+    },
+  }
+}
+
+export function useChangeStatus(projectId: number) {
+  return useMutation(changeStatusOptions(useQueryClient(), projectId))
 }
 
 export function useCreateTask(projectId: number) {

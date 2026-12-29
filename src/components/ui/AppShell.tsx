@@ -16,7 +16,7 @@ export function NavItem({ to, onClick, children }: Readonly<NavItemProps>) {
     <NavLink
       to={to}
       onClick={onClick}
-      className={`flex ${targetHeight} items-center border-l-2 border-transparent px-4.5 text-muted -outline-offset-2 hover:bg-canvas hover:text-ink aria-[current=page]:border-accent aria-[current=page]:bg-canvas aria-[current=page]:font-medium aria-[current=page]:text-ink`}
+      className={`flex ${targetHeight} mx-3 mb-0.5 items-center rounded-control px-2 text-muted -outline-offset-2 hover:bg-sunken hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent`}
     >
       <span className="truncate">{children}</span>
     </NavLink>
@@ -67,19 +67,20 @@ export function AppShell({ brand, nav, user, userAction, children }: Readonly<Ap
       </header>
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface md:flex">
-        <p className="px-5 py-5 text-lg font-semibold">{brand}</p>
-        <div className="flex-1 overflow-y-auto">{nav()}</div>
+        <p className="border-b border-line px-5 py-4 text-lg font-semibold">{brand}</p>
+        <div className="flex-1 overflow-y-auto py-4">{nav()}</div>
         {userSummary}
       </aside>
 
       {menuOpen && (
         <Sheet title={brand} side="left" onRequestClose={closeMenu}>
-          <div className="flex-1 overflow-y-auto pt-4">{nav(closeMenu)}</div>
+          <div className="flex-1 overflow-y-auto py-4">{nav(closeMenu)}</div>
           {userSummary}
         </Sheet>
       )}
 
-      <main id="main" tabIndex={-1} className="min-w-0 outline-none">
+      {/* Margen lateral común a cabeceras, paneles y avisos. */}
+      <main id="main" tabIndex={-1} className="min-w-0 outline-none md:px-8">
         {children}
       </main>
     </div>

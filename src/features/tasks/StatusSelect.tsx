@@ -5,7 +5,7 @@ import { STATUS_LABELS } from './labels'
 
 interface StatusSelectProps {
   task: Task
-  /** Etiqueta para las filas de una lista. */
+  /** Etiqueta para repetirlo en cada tarjeta. */
   compact?: boolean
   onChange: (status: TaskStatus) => void
 }

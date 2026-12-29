@@ -7,8 +7,6 @@ export interface DataListColumn<T> {
   /** Ancho en la vista de columnas, por ejemplo `6rem`. */
   width: string
   cell: (item: T) => ReactNode
-  /** La celda es un control: se pulsa aparte de la fila y, apilada, se alinea a la derecha. */
-  control?: boolean
 }
 
 /** El título abre un panel (`onOpen`) o lleva a otra página (`href`). */
@@ -23,8 +21,6 @@ interface DataListProps<T extends { id: number }> {
   title: {
     header: string
     text: (item: T) => string
-    /** Atenúa los elementos que ya no requieren atención. */
-    muted?: (item: T) => boolean
   } & TitleAction<T>
   columns: DataListColumn<T>[]
 }
@@ -52,10 +48,7 @@ export function DataList<T extends { id: number }>({
     '--columns': ['3.5rem', 'minmax(0,1fr)', ...columns.map(({ width }) => width)].join(' '),
   } as CSSProperties
 
-  const titleClass = (item: T) =>
-    `order-1 text-left text-lg font-medium wrap-anywhere underline-offset-4 hover:underline @4xl:order-none @4xl:text-base ${ROW_TARGET} ${TITLE_PADDING} ${
-      title.muted?.(item) ? 'text-muted' : ''
-    }`
+  const titleClass = `order-1 text-left text-lg font-medium wrap-anywhere underline-offset-4 hover:underline @4xl:order-none @4xl:text-base ${ROW_TARGET} ${TITLE_PADDING}`
 
   if (!items) {
     return (
@@ -85,21 +78,19 @@ export function DataList<T extends { id: number }>({
     <div style={style}>
       <div
         aria-hidden
-        className={`hidden border-b border-line px-5 py-2 text-sm text-muted @4xl:grid ${GRID}`}
+        className={`hidden border-b border-line bg-canvas px-5 py-2 text-xs font-medium text-muted @4xl:grid ${GRID}`}
       >
         <span>ID</span>
         <span>{title.header}</span>
-        {columns.map(({ header, control }) => (
-          <span key={header} className={control ? 'pl-2' : ''}>
-            {header}
-          </span>
+        {columns.map(({ header }) => (
+          <span key={header}>{header}</span>
         ))}
       </div>
       <ul className="divide-y divide-line">
         {items.map((item) => (
           <li
             key={item.id}
-            className={`relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-1 transition-colors hover:bg-canvas @4xl:px-5 ${GRID}`}
+            className={`relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-1 transition-colors last:overflow-hidden last:rounded-b-panel hover:bg-sunken @4xl:px-5 ${GRID}`}
           >
             <span
               className={`order-2 self-start font-mono text-sm leading-6 text-muted @4xl:order-none @4xl:self-center @4xl:leading-5 ${TITLE_PADDING}`}
@@ -107,22 +98,22 @@ export function DataList<T extends { id: number }>({
               #{item.id}
             </span>
             {title.href ? (
-              <Link to={title.href(item)} className={titleClass(item)}>
-                {title.text(item)}
+              <Link to={title.href(item)} className={titleClass}>
+                <span className="line-clamp-2">{title.text(item)}</span>
               </Link>
             ) : (
               <button
                 type="button"
                 aria-haspopup="dialog"
                 onClick={() => title.onOpen(item)}
-                className={titleClass(item)}
+                className={titleClass}
               >
-                {title.text(item)}
+                <span className="line-clamp-2">{title.text(item)}</span>
               </button>
             )}
             <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-3 text-sm @4xl:contents @4xl:text-base">
-              {columns.map(({ header, control, cell }) => (
-                <div key={header} className={control ? 'relative ml-auto @4xl:ml-0' : 'flex'}>
+              {columns.map(({ header, cell }) => (
+                <div key={header} className="flex min-w-0">
                   {cell(item)}
                 </div>
               ))}

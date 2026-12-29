@@ -1,5 +1,5 @@
 import { useWatch, type UseFormReturn } from 'react-hook-form'
-import { Field, Input, Text, Textarea } from '@/components/ui'
+import { Field, Input, Notice, Text, Textarea } from '@/components/ui'
 import { NAME_MAX, type ProjectFormValues } from './project-form'
 
 interface ProjectFieldsProps {
@@ -36,11 +36,7 @@ export function ProjectFields({ form, descriptionRequired }: Readonly<ProjectFie
       >
         {(field) => <Textarea {...field} rows={5} {...register('description')} />}
       </Field>
-      {errors.root && (
-        <Text role="alert" tone="danger">
-          {errors.root.message}
-        </Text>
-      )}
+      {errors.root && <Notice tone="danger">{errors.root.message}</Notice>}
     </>
   )
 }

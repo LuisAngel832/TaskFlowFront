@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Button, Text } from '@/components/ui'
+import { Button, Notice } from '@/components/ui'
 import { toFieldErrors } from '@/lib/form-errors'
 import type { Project } from '@/services/types/project'
 import { editProjectSchema, type ProjectFormValues } from '../project-form'
@@ -40,13 +40,13 @@ export function DetailsSection({ project }: Readonly<{ project: Project }>) {
     <SettingsSection title="Datos del proyecto">
       <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-5">
         <ProjectFields form={form} />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>
             Guardar
           </Button>
-          <Text role="status" tone="muted">
-            {updateProject.isSuccess && !isDirty && 'Cambios guardados.'}
-          </Text>
+          {updateProject.isSuccess && !isDirty && (
+            <Notice tone="success">Cambios guardados.</Notice>
+          )}
         </div>
       </form>
     </SettingsSection>

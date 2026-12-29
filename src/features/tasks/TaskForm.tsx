@@ -7,6 +7,7 @@ import {
   ConfirmBar,
   Field,
   Input,
+  Notice,
   Select,
   Sheet,
   SheetBody,
@@ -105,7 +106,7 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
             {(field) => <Textarea {...field} rows={5} {...register('description')} />}
           </Field>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
             {task && (
               <Field label="Estado" error={errors.status?.message}>
                 {(field) => (
@@ -131,7 +132,7 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
             </Field>
           </div>
 
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-2 gap-4">
             <Field label="Vence el" required error={errors.date?.message}>
               {(field) => (
                 <Input
@@ -161,11 +162,7 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
             </Field>
           )}
 
-          {errors.root && (
-            <Text role="alert" tone="danger">
-              {errors.root.message}
-            </Text>
-          )}
+          {errors.root && <Notice tone="danger">{errors.root.message}</Notice>}
         </SheetBody>
 
         <SheetFooter>

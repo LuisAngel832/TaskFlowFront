@@ -6,7 +6,7 @@ const projectColumns = (userEmail: string | undefined): DataListColumn<Project>[
     header: 'Propietario',
     width: '14rem',
     cell: ({ ownerEmail }) => (
-      <Text as="span" className="pb-2 wrap-anywhere @4xl:pb-0">
+      <Text as="span" title={ownerEmail} className="min-w-0 truncate pb-2 @4xl:pb-0">
         {/* Con columnas ya lo dice la cabecera. */}
         <Text as="span" tone="muted" className="@4xl:sr-only">
           Propietario:{' '}

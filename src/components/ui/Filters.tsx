@@ -10,17 +10,25 @@ interface FilterBarProps {
   tabs: ReactNode
   /** Con buscador, las pestañas ocupan su propia línea. */
   search?: ReactNode
+  /** Las pestañas eligen la columna de un `Board` y sobran cuando se ven todas. */
+  boardTabs?: boolean
   children: ReactNode
 }
 
-/** Barra superior de un `Panel`: pestañas, buscador opcional y selectores a la derecha. */
-export function FilterBar({ tabs, search, children }: Readonly<FilterBarProps>) {
-  const selects = <div className="grid grid-cols-2 gap-3 @md:flex">{children}</div>
+/** Barra superior de un `Panel`, o su único contenido: pestañas, buscador y selectores. */
+export function FilterBar({ tabs, search, boardTabs, children }: Readonly<FilterBarProps>) {
+  const selects = (
+    <div className="grid grid-cols-2 gap-3 *:only:col-span-2 @md:flex">{children}</div>
+  )
 
   if (search) {
     return (
-      <div className="border-b border-line">
-        <div className="border-b border-line px-4 pt-1 @4xl:px-5">{tabs}</div>
+      <div className="border-b border-line last:border-b-0">
+        <div
+          className={`border-b border-line px-4 pt-1 @4xl:px-5 ${boardTabs ? '@2xl:hidden' : ''}`}
+        >
+          {tabs}
+        </div>
         <div className="flex flex-col gap-3 px-4 py-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5">
           <div className="@4xl:w-72">{search}</div>
           {selects}
@@ -30,9 +38,9 @@ export function FilterBar({ tabs, search, children }: Readonly<FilterBarProps>) 
   }
 
   return (
-    <div className="flex flex-col gap-2 border-b border-line px-4 pt-1 pb-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5 @4xl:py-2">
+    <div className="flex flex-col gap-2 border-b border-line px-4 pt-1 pb-3 last:border-b-0 @4xl:flex-row @4xl:justify-between @4xl:px-5 @4xl:py-0">
       {tabs}
-      {selects}
+      <div className="@4xl:py-2.5">{selects}</div>
     </div>
   )
 }
@@ -96,7 +104,7 @@ export function FilterTabs<T extends string>({
   return (
     <fieldset
       aria-label={label}
-      className="flex min-w-0 flex-wrap justify-between gap-x-2 @md:justify-start @md:gap-x-4 @4xl:gap-x-5"
+      className="-mb-px flex min-w-0 flex-wrap justify-between gap-x-2 @md:justify-start @md:gap-x-4 @4xl:gap-x-5"
     >
       {options.map((option) => (
         <button
@@ -104,10 +112,14 @@ export function FilterTabs<T extends string>({
           type="button"
           aria-pressed={value === option}
           onClick={() => onChange(option)}
-          className={`flex ${targetHeight} shrink-0 items-center gap-1.5 border-y-2 border-transparent text-muted -outline-offset-2 hover:text-ink aria-pressed:border-b-accent aria-pressed:font-medium aria-pressed:text-accent`}
+          className={`group flex ${targetHeight} shrink-0 items-center gap-1.5 border-y-2 border-transparent text-muted -outline-offset-2 hover:text-ink aria-pressed:border-b-accent aria-pressed:font-medium aria-pressed:text-accent`}
         >
           {labels[option]}
-          {counts && <span className="font-mono text-sm">{counts[option]}</span>}
+          {counts && (
+            <span className="font-mono text-sm @md:rounded-control @md:bg-sunken @md:px-1.5 @md:text-xs @md:group-aria-pressed:bg-accent-soft">
+              {counts[option]}
+            </span>
+          )}
         </button>
       ))}
     </fieldset>

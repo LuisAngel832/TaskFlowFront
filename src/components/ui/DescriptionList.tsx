@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
 
 export function DescriptionList({ children }: Readonly<{ children: ReactNode }>) {
-  return <dl className="flex flex-col gap-5">{children}</dl>
+  return <dl className="divide-y divide-line border-y border-line">{children}</dl>
 }
 
 export function Description({ term, children }: Readonly<{ term: string; children: ReactNode }>) {
   return (
-    <div>
+    <div className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-4 py-3">
       <dt className="text-sm text-muted">{term}</dt>
-      <dd className="mt-1">{children}</dd>
+      <dd className="wrap-anywhere">{children}</dd>
     </div>
   )
 }

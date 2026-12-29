@@ -1,9 +1,11 @@
+import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { errorMessage } from '@/lib/errors'
 import { Button } from './Button'
+import { Icon } from './Icon'
 
 export function Skeleton({ className = '' }: Readonly<{ className?: string }>) {
-  return <span aria-hidden className={`block animate-pulse rounded-control bg-line ${className}`} />
+  return <span aria-hidden className={`block animate-pulse rounded-control bg-line/60 ${className}`} />
 }
 
 interface MessageProps {
@@ -12,14 +14,29 @@ interface MessageProps {
   action?: ReactNode
 }
 
-export function EmptyState({ title, children, action }: Readonly<MessageProps>) {
+interface FailableMessageProps extends MessageProps {
+  failed?: boolean
+}
+
+function Message({ title, children, action, failed }: Readonly<FailableMessageProps>) {
   return (
-    <div className="flex flex-col items-start gap-1 px-4 py-10 md:px-5">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <div className="flex flex-col items-start gap-1 px-4 py-12 md:px-5">
+      <h2 className="flex items-center gap-2 text-section font-semibold">
+        {failed && (
+          <span className="flex text-danger">
+            <Icon icon={CircleAlert} size="lg" />
+          </span>
+        )}
+        {title}
+      </h2>
       {children && <p className="max-w-prose text-muted">{children}</p>}
-      {action && <div className="mt-3">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   )
+}
+
+export function EmptyState(props: Readonly<MessageProps>) {
+  return <Message {...props} />
 }
 
 interface ErrorStateProps {
@@ -32,7 +49,8 @@ interface ErrorStateProps {
 export function ErrorState({ title, error, onRetry, retrying }: Readonly<ErrorStateProps>) {
   return (
     <div role="alert">
-      <EmptyState
+      <Message
+        failed
         title={title}
         action={
           <Button onClick={onRetry} loading={retrying}>
@@ -41,7 +59,7 @@ export function ErrorState({ title, error, onRetry, retrying }: Readonly<ErrorSt
         }
       >
         {errorMessage(error)}
-      </EmptyState>
+      </Message>
     </div>
   )
 }

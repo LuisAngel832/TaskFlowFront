@@ -4,9 +4,11 @@ import { Button, EmptyState, ErrorState, Panel, PanelAlert } from '@/components/
 import { useUrlText } from '@/hooks/useUrlText'
 import { errorMessage } from '@/lib/errors'
 import { applyFilters, DEFAULT_FILTERS, readFilters, type TaskFilters } from './filters'
-import { useChangeStatus, useTasks } from './queries'
+import { STATUS_LABELS } from './labels'
+import { useTasks } from './queries'
+import { TaskBoard } from './TaskBoard'
 import { TaskFiltersBar } from './TaskFiltersBar'
-import { TaskList } from './TaskList'
+import { useTaskMoves } from './useTaskMoves'
 
 interface TasksSectionProps {
   projectId: number
@@ -22,7 +24,7 @@ export function TasksSection({
   onCreate,
 }: Readonly<TasksSectionProps>) {
   const { data: tasks, error, isFetching, refetch } = useTasks(projectId)
-  const changeStatus = useChangeStatus(projectId)
+  const { move, failed, dismiss, announcement } = useTaskMoves(projectId)
   const [params, setParams] = useSearchParams()
   const urlFilters = useMemo(() => readFilters(params), [params])
   const [q, setQ] = useUrlText(urlFilters.q)
@@ -44,7 +46,7 @@ export function TasksSection({
     )
   }
 
-  const content = () => {
+  const message = () => {
     if (!view && error) {
       return (
         <ErrorState
@@ -78,38 +80,48 @@ export function TasksSection({
         <EmptyState
           title="Ninguna tarea coincide con los filtros"
           action={
-            <Button onClick={() => updateFilters({ status: 'ALL', priority: 'ALL', q: '' })}>
+            <Button onClick={() => updateFilters({ priority: 'ALL', q: '' })}>
               Quitar filtros
             </Button>
           }
         />
       )
     }
-    return (
-      <TaskList
-        tasks={view?.visible}
-        onOpen={onOpen}
-        onStatusChange={(task, status) => changeStatus.mutate({ task, status })}
-      />
-    )
+    return null
   }
+  const instead = message()
 
   return (
-    <Panel label="Tareas">
+    <section aria-label="Tareas" className="flex flex-col gap-4 pb-6 md:pb-8">
       {tasks?.length !== 0 && (
-        <TaskFiltersBar
-          filters={filters}
-          counts={view?.counts}
-          onChange={(key, value) => updateFilters({ [key]: value })}
+        <Panel label="Filtros">
+          <TaskFiltersBar
+            filters={filters}
+            counts={view?.counts}
+            onChange={(key, value) => updateFilters({ [key]: value })}
+          />
+        </Panel>
+      )}
+      {failed.map(({ task, status, error: moveError }) => (
+        <PanelAlert
+          key={task.id}
+          onRetry={() => void move(tasks?.find(({ id }) => id === task.id) ?? task, status)}
+          onDismiss={() => dismiss(task.id)}
+        >
+          No se pudo mover «{task.taskName}» a {STATUS_LABELS[status]}. {errorMessage(moveError)}
+        </PanelAlert>
+      ))}
+      <output className="sr-only">{announcement}</output>
+      {instead ? (
+        <Panel label="Aviso">{instead}</Panel>
+      ) : (
+        <TaskBoard
+          tasks={view?.visible}
+          activeStatus={filters.status}
+          onOpen={onOpen}
+          onMove={(task, status) => void move(task, status)}
         />
       )}
-      {changeStatus.isError && (
-        <PanelAlert onDismiss={() => changeStatus.reset()}>
-          No se pudo cambiar el estado de «{changeStatus.variables.task.taskName}».{' '}
-          {errorMessage(changeStatus.error)}
-        </PanelAlert>
-      )}
-      {content()}
-    </Panel>
+    </section>
   )
 }

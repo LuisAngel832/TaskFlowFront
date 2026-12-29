@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { MutationObserver, QueryClient } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { taskService } from '@/services/task.service'
 import { ApiError } from '@/services/types/error'
 import type { Task } from '@/services/types/task'
 import { formatDueDate } from '@/lib/dates'
@@ -10,6 +12,7 @@ import {
   toFormValues,
   toUpdateRequest,
 } from './task-form'
+import { changeStatusOptions, taskKeys } from './queries'
 
 const task = (id: number, patch: Partial<Task> = {}): Task => ({
   id,
@@ -38,10 +41,12 @@ describe('filtros', () => {
   })
 
   it('el recuento por estado respeta el filtro de prioridad', () => {
-    expect(run('priority=HIGH&status=DONE')).toEqual({
-      visible: [],
-      counts: { ALL: 2, TO_DO: 2, IN_PROGRESS: 0, DONE: 0 },
-    })
+    expect(run('priority=HIGH').counts).toEqual({ TO_DO: 2, IN_PROGRESS: 0, DONE: 0 })
+  })
+
+  it('la columna visible no oculta las tareas de las demás', () => {
+    expect(readFilters(new URLSearchParams('status=DONE')).status).toBe('DONE')
+    expect(ids('status=DONE')).toHaveLength(3)
   })
 
   it('ignora valores desconocidos en la URL', () => {
@@ -55,7 +60,7 @@ describe('filtros', () => {
       task(3, { taskName: 'Textos legales' }),
     ]
     const search = (q: string) => applyFilters(named, readFilters(new URLSearchParams({ q })))
-    expect(search(' diseno ').counts).toEqual({ ALL: 2, TO_DO: 1, IN_PROGRESS: 0, DONE: 1 })
+    expect(search(' diseno ').counts).toEqual({ TO_DO: 1, IN_PROGRESS: 0, DONE: 1 })
     expect(search('').visible).toHaveLength(3)
     expect(search('.*').visible).toEqual([])
   })
@@ -74,6 +79,62 @@ describe('filtros', () => {
     const now = new Date('2026-06-01T00:00')
     expect(isOverdue(task(1), now)).toBe(true)
     expect(isOverdue(task(1, { status: 'DONE' }), now)).toBe(false)
+  })
+})
+
+describe('mover una tarea', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  /** Mueve la tarea 1 por los estados dados, sin esperar entre uno y otro. */
+  async function moveThrough(statuses: Task['status'][], results: ('ok' | 'error')[]) {
+    const client = new QueryClient()
+    const key = taskKeys.list(1)
+    client.setQueryData<Task[]>(key, [task(1), task(2)])
+    const current = () => client.getQueryData<Task[]>(key)?.[0]?.status
+    const seen = new Set<Task['status'] | undefined>()
+    client.getQueryCache().subscribe(() => seen.add(current()))
+
+    // La API no responde hasta que se han hecho todos los movimientos.
+    let respond = () => {}
+    const gate = new Promise<void>((resolve) => (respond = resolve))
+    const pending = [...results]
+    const api = vi.spyOn(taskService, 'changeStatus').mockImplementation(async () => {
+      const result = pending.shift()
+      await gate
+      if (result === 'error') throw new Error('caída')
+      return task(1)
+    })
+    const moves: Promise<unknown>[] = []
+    for (const status of statuses) {
+      const observer = new MutationObserver(client, changeStatusOptions(client, 1))
+      moves.push(observer.mutate({ task: task(1, { status: current() }), status }))
+      await vi.waitFor(() => expect(current()).toBe(status))
+    }
+    respond()
+    await Promise.allSettled(moves)
+    return { final: current(), seen: [...seen], calls: api.mock.calls.length }
+  }
+
+  it('si la API falla, vuelve a su columna', async () => {
+    const { final } = await moveThrough(['DONE'], ['error'])
+    expect(final).toBe('TO_DO')
+  })
+
+  it('si falla el primero de dos movimientos, se queda en el segundo', async () => {
+    const { final, seen, calls } = await moveThrough(['IN_PROGRESS', 'DONE'], ['error', 'ok'])
+    expect(final).toBe('DONE')
+    expect(seen).not.toContain('TO_DO')
+    expect(calls).toBe(2)
+  })
+
+  it('si fallan los dos, vuelve al estado que consta en la API', async () => {
+    const { final } = await moveThrough(['IN_PROGRESS', 'DONE'], ['error', 'error'])
+    expect(final).toBe('TO_DO')
+  })
+
+  it('si solo falla el segundo, vuelve al primero', async () => {
+    const { final } = await moveThrough(['IN_PROGRESS', 'DONE'], ['ok', 'error'])
+    expect(final).toBe('IN_PROGRESS')
   })
 })
 

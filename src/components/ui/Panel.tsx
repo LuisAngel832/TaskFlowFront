@@ -1,32 +1,43 @@
 import type { ReactNode } from 'react'
 import { Button } from './Button'
+import { Notice } from './Notice'
 
-/** Superficie de una sección. Su contenido se adapta a este ancho, no al de la ventana. */
+/**
+ * Superficie de una sección. Su contenido se adapta a este ancho, no al de la ventana.
+ * Dentro de otra sección, la separación la pone ella.
+ */
 export function Panel({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <section
       aria-label={label}
-      className="@container border-y border-line bg-surface md:mx-8 md:mb-8 md:rounded-panel md:border"
+      className="@container border-y border-line bg-surface md:mb-8 md:rounded-panel md:in-[section]:mb-0 md:border"
     >
       {children}
     </section>
   )
 }
 
-/** Error de una acción dentro del panel; el contenido sigue visible. */
+/** Error de una acción sobre el contenido, que sigue visible debajo. */
 export function PanelAlert({
   children,
+  onRetry,
   onDismiss,
-}: Readonly<{ children: ReactNode; onDismiss: () => void }>) {
+}: Readonly<{ children: ReactNode; onRetry?: () => void; onDismiss: () => void }>) {
   return (
-    <div
-      role="alert"
-      className="flex items-center justify-between gap-4 border-b border-line px-4 py-2 text-danger @4xl:px-5"
-    >
-      <p>{children}</p>
-      <Button variant="ghost" onClick={onDismiss}>
-        Ocultar
-      </Button>
+    <div className="px-4 md:px-0">
+      <Notice
+        tone="danger"
+        action={
+          <div className="flex gap-1">
+            {onRetry && <Button onClick={onRetry}>Reintentar</Button>}
+            <Button variant="ghost" onClick={onDismiss}>
+              Ocultar
+            </Button>
+          </div>
+        }
+      >
+        {children}
+      </Notice>
     </div>
   )
 }

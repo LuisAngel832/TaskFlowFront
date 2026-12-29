@@ -1,12 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useLocation, useSearchParams } from 'react-router'
-import { Button, Field, Input, Text } from '@/components/ui'
+import { Button, Field, Input, Notice } from '@/components/ui'
 import { getSessionEnd } from '@/services/session'
 import { loginSchema, toAuthErrors, type LoginFormValues } from './auth-form'
 import { AuthLayout } from './AuthLayout'
 import { readNext, withNext } from './next-path'
 import { useLogin } from './queries'
+
+const ACCOUNT_CREATED = {
+  tone: 'success',
+  text: 'Tu cuenta está creada. Inicia sesión para entrar.',
+} as const
+const SESSION_EXPIRED = {
+  tone: 'info',
+  text: 'Tu sesión ha caducado. Vuelve a entrar para continuar.',
+} as const
 
 /** Estado de navegación que deja el registro cuando crea la cuenta pero no puede entrar. */
 export interface LoginLocationState {
@@ -40,8 +49,8 @@ export function LoginPage() {
   })
 
   const notice = state?.accountCreated
-    ? 'Tu cuenta está creada. Inicia sesión para entrar.'
-    : getSessionEnd() === 'expired' && 'Tu sesión ha caducado. Vuelve a entrar para continuar.'
+    ? ACCOUNT_CREATED
+    : getSessionEnd() === 'expired' && SESSION_EXPIRED
 
   return (
     <AuthLayout
@@ -69,11 +78,7 @@ export function LoginPage() {
             />
           )}
         </Field>
-        {errors.root && (
-          <Text role="alert" tone="danger">
-            {errors.root.message}
-          </Text>
-        )}
+        {errors.root && <Notice tone="danger">{errors.root.message}</Notice>}
         <Button type="submit" variant="primary" loading={isSubmitting}>
           Entrar
         </Button>

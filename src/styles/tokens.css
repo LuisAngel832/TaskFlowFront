@@ -1,13 +1,18 @@
 /* Única fuente de verdad del diseño. Se anulan las escalas de Tailwind para que solo existan estos valores. */
 @theme {
   --color-*: initial;
-  --color-canvas: #fafafa;
+  /* Superficies, de abajo arriba: hundida, fondo y superficie. Lo elevado añade una sombra. */
+  --color-sunken: #ececee;
+  --color-canvas: #f4f4f5;
   --color-surface: #ffffff;
-  --color-line: #e4e4e7;
+  --color-line: #d4d4d8;
   --color-ink: #09090b;
-  --color-muted: #71717a;
+  /* Cumple AA (4,5:1) también sobre la superficie hundida. */
+  --color-muted: #5b5b64;
   --color-accent: #0f766e;
+  --color-accent-soft: #e8f3f1;
   --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
   /* Los campos necesitan 3:1 de contraste con el fondo; --color-line no llega. */
   --color-field: #71717a;
   /* Estados de una tarea: texto e icono sobre su fondo suave. El acento queda para las acciones. */
@@ -28,14 +33,29 @@
   --text-base--line-height: 1.25rem;
   --text-lg: 1rem;
   --text-lg--line-height: 1.5rem;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.75rem;
+  /* Título de una sección. */
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--letter-spacing: -0.01em;
+  /* Título de la página. */
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 2rem;
+  --text-xl--letter-spacing: -0.018em;
 
   --radius-*: initial;
   --radius-control: 6px;
-  --radius-panel: 8px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
 
   --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.06);
+  --shadow-drag: 0 6px 16px -4px rgb(9 9 11 / 0.18);
+  --shadow-sheet: 0 0 32px rgb(9 9 11 / 0.14);
+
+  /*
+   * Múltiplos de 4px: 1-2 dentro de un elemento, 3-4 entre elementos,
+   * 6 entre bloques y 8 entre secciones.
+   */
   --spacing: 4px;
 
   --default-transition-duration: 150ms;

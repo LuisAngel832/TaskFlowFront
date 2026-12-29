@@ -1,6 +1,13 @@
 import { createElement, type ComponentProps } from 'react'
 
-const SIZES = { xs: 'text-xs', sm: 'text-sm', base: 'text-base', lg: 'text-lg', xl: 'text-xl' } as const
+const SIZES = {
+  xs: 'text-xs',
+  sm: 'text-sm',
+  base: 'text-base',
+  lg: 'text-lg',
+  section: 'text-section',
+  xl: 'text-xl',
+} as const
 const TONES = { ink: 'text-ink', muted: 'text-muted', danger: 'text-danger' } as const
 const WEIGHTS = { medium: 'font-medium', semibold: 'font-semibold' } as const
 

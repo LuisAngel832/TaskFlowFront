@@ -10,9 +10,9 @@ interface SettingsSectionProps {
 export function SettingsSection({ title, description, children }: Readonly<SettingsSectionProps>) {
   return (
     <Panel label={title}>
-      <div className="flex flex-col gap-5 px-4 py-5 md:px-5">
+      <div className="flex flex-col gap-6 px-4 py-5 md:px-5">
         <div>
-          <Text as="h2" size="lg" weight="semibold">
+          <Text as="h2" size="section" weight="semibold">
             {title}
           </Text>
           {description && (
