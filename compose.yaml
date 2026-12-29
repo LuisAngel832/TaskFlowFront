@@ -1,0 +1,13 @@
+name: taskflow
+
+services:
+  front:
+    build: .
+    image: taskflow-front
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-8082}:8080"
+    environment:
+      API_URL: ${API_URL:-http://host.docker.internal:8080}
+    extra_hosts:
+      # Docker Desktop ya lo define; en Linux hace falta.
+      - "host.docker.internal:host-gateway"
