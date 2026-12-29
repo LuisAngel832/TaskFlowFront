@@ -58,7 +58,7 @@ export function applyFilters(tasks: Task[], { priority, sort, q }: TaskFilters):
   )
   const counts = { TO_DO: 0, IN_PROGRESS: 0, DONE: 0 }
   for (const task of matching) counts[task.status] += 1
-  return { visible: matching.sort(COMPARATORS[sort]), counts }
+  return { visible: matching.toSorted(COMPARATORS[sort]), counts }
 }
 
 export function isOverdue(task: Task, now = new Date()): boolean {
