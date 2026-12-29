@@ -10,7 +10,7 @@ import {
 import type { ComponentProps } from 'react'
 import { Badge, Icon, type SelectTone } from '@/components/ui'
 import type { TaskPriority, TaskStatus } from '@/services/types/task'
-import { PRIORITY_LABELS } from './labels'
+import { PRIORITY_LABELS, STATUS_LABELS } from './labels'
 
 const STATUS_ICONS: Record<TaskStatus, LucideIcon> = {
   TO_DO: Circle,
@@ -29,6 +29,20 @@ export const statusLook = (status: TaskStatus) => ({
   icon: <Icon icon={STATUS_ICONS[status]} />,
   tone: STATUS_TONES[status],
 })
+
+/** Estado como texto, por ejemplo en la cabecera de su columna. */
+export function StatusBadge({ status }: Readonly<{ status: TaskStatus }>) {
+  return (
+    <Badge
+      icon={STATUS_ICONS[status]}
+      tone={STATUS_TONES[status]}
+      label="Estado"
+      emphasis="strong"
+    >
+      {STATUS_LABELS[status]}
+    </Badge>
+  )
+}
 
 type Emphasis = ComponentProps<typeof Badge>['emphasis']
 

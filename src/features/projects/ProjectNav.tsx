@@ -1,4 +1,4 @@
-import { Button, NavItem, Skeleton, Text } from '@/components/ui'
+import { Button, NavItem, Notice, Skeleton, Text } from '@/components/ui'
 import { errorMessage } from '@/lib/errors'
 import { useProjects } from './queries'
 
@@ -7,7 +7,7 @@ function NavContent({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
 
   if (data?.length === 0) {
     return (
-      <Text tone="muted" className="px-5 pt-2">
+      <Text tone="muted" className="px-5 py-2">
         Aún no tienes proyectos.
       </Text>
     )
@@ -29,11 +29,17 @@ function NavContent({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
 
   if (error) {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3 px-5">
-        <Text tone="muted">{errorMessage(error)}</Text>
-        <Button onClick={() => void refetch()} loading={isFetching}>
-          Reintentar
-        </Button>
+      <div className="px-3">
+        <Notice
+          tone="danger"
+          action={
+            <Button onClick={() => void refetch()} loading={isFetching}>
+              Reintentar
+            </Button>
+          }
+        >
+          {errorMessage(error)}
+        </Notice>
       </div>
     )
   }
@@ -50,12 +56,12 @@ function NavContent({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
 export function ProjectNav({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
   return (
     <nav aria-label="Proyectos">
-      <Text as="h2" size="sm" tone="muted" className="px-5 pb-2">
-        Proyectos
-      </Text>
       <NavItem to="/" onClick={onNavigate}>
         Todos los proyectos
       </NavItem>
+      <Text as="h2" size="xs" tone="muted" weight="semibold" className="px-5 pt-6 pb-2">
+        Proyectos
+      </Text>
       <NavContent onNavigate={onNavigate} />
     </nav>
   )

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
-import { EmptyState, ErrorState, TextLink } from '@/components/ui'
+import { EmptyState, ErrorState, Panel, TextLink } from '@/components/ui'
 import { useCurrentUser } from '@/features/auth/queries'
 import { ApiError } from '@/services/types/error'
 import type { Project } from '@/services/types/project'
@@ -17,16 +17,27 @@ interface ProjectBoundaryProps {
   children: (context: ProjectContext) => ReactNode
 }
 
+/** Mensaje que ocupa el lugar de la página. */
+function ProjectMessage({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="pt-6 md:pt-8">
+      <Panel label="Proyecto">{children}</Panel>
+    </div>
+  )
+}
+
 function ProjectUnavailable({ forbidden }: Readonly<{ forbidden: boolean }>) {
   return (
-    <EmptyState
-      title={forbidden ? 'No tienes acceso a este proyecto' : 'Este proyecto no existe'}
-      action={<TextLink to="/">Volver a mis proyectos</TextLink>}
-    >
-      {forbidden
-        ? 'Solo pueden verlo su propietario y sus miembros.'
-        : 'Puede que se haya eliminado o que el enlace sea incorrecto.'}
-    </EmptyState>
+    <ProjectMessage>
+      <EmptyState
+        title={forbidden ? 'No tienes acceso a este proyecto' : 'Este proyecto no existe'}
+        action={<TextLink to="/">Volver a mis proyectos</TextLink>}
+      >
+        {forbidden
+          ? 'Solo pueden verlo su propietario y sus miembros.'
+          : 'Puede que se haya eliminado o que el enlace sea incorrecto.'}
+      </EmptyState>
+    </ProjectMessage>
   )
 }
 
@@ -39,12 +50,14 @@ function LoadedProject({ projectId, children }: ProjectBoundaryProps & { project
 
   if (error && !project) {
     return (
-      <ErrorState
-        title="No se pudo cargar el proyecto"
-        error={error}
-        onRetry={() => void refetch()}
-        retrying={isFetching}
-      />
+      <ProjectMessage>
+        <ErrorState
+          title="No se pudo cargar el proyecto"
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      </ProjectMessage>
     )
   }
 

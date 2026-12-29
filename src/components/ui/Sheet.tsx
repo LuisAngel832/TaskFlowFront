@@ -70,7 +70,7 @@ export function Sheet({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`fixed inset-y-0 m-0 h-dvh max-h-none max-w-none bg-surface text-ink backdrop:bg-ink/40 ${
+      className={`fixed inset-y-0 m-0 h-dvh max-h-none max-w-none bg-surface text-ink shadow-sheet backdrop:bg-ink/40 ${
         side === 'right'
           ? 'right-0 left-auto w-full border-line md:w-112 md:border-l'
           : 'left-0 w-72 border-r border-line'
@@ -78,7 +78,7 @@ export function Sheet({
     >
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-section font-semibold">
             {title}{' '}
             {reference && (
               <span className="ml-1 font-mono text-sm font-normal text-muted">{reference}</span>
@@ -94,9 +94,9 @@ export function Sheet({
 
 /** Zona central del panel, con su propio desplazamiento. */
 export function SheetBody({ children }: Readonly<{ children: ReactNode }>) {
-  return <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">{children}</div>
+  return <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-5">{children}</div>
 }
 
 export function SheetFooter({ children }: Readonly<{ children: ReactNode }>) {
-  return <footer className="border-t border-line px-5 py-3">{children}</footer>
+  return <footer className="border-t border-line bg-canvas px-5 py-3">{children}</footer>
 }

@@ -56,7 +56,7 @@ export function Select<T extends string>({
       className={`relative inline-flex w-full items-center transition-colors ${text} ${background} ${className}`}
     >
       <select
-        className={`relative ${controlBase} ${controlHeight} appearance-none ${shape}`}
+        className={`relative truncate ${controlBase} ${controlHeight} appearance-none ${shape}`}
         {...props}
       >
         {options.map((option) => (

@@ -11,14 +11,15 @@ export const TASK_SORTS = ['due', 'priority', 'recent'] as const
 export type TaskSort = (typeof TASK_SORTS)[number]
 
 export interface TaskFilters {
-  status: TaskStatus | 'ALL'
+  /** Columna visible cuando no caben las tres; no filtra. */
+  status: TaskStatus
   priority: TaskPriority | 'ALL'
   sort: TaskSort
   /** Texto buscado en el título. */
   q: string
 }
 
-export const DEFAULT_FILTERS: TaskFilters = { status: 'ALL', priority: 'ALL', sort: 'due', q: '' }
+export const DEFAULT_FILTERS: TaskFilters = { status: 'TO_DO', priority: 'ALL', sort: 'due', q: '' }
 
 export function readFilters(params: URLSearchParams): TaskFilters {
   return {
@@ -43,24 +44,21 @@ const COMPARATORS: Record<TaskSort, (a: Task, b: Task) => number> = {
 }
 
 export interface TaskView {
+  /** Tareas de todas las columnas, ya ordenadas. */
   visible: Task[]
   /** Recuento por estado tras aplicar la búsqueda y el filtro de prioridad. */
-  counts: Record<TaskStatus | 'ALL', number>
+  counts: Record<TaskStatus, number>
 }
 
-export function applyFilters(tasks: Task[], { status, priority, sort, q }: TaskFilters): TaskView {
+export function applyFilters(tasks: Task[], { priority, sort, q }: TaskFilters): TaskView {
   const text = normalize(q)
   const matching = tasks.filter(
     (task) =>
       (priority === 'ALL' || task.priority === priority) && normalize(task.taskName).includes(text),
   )
-  const counts = { ALL: matching.length, TO_DO: 0, IN_PROGRESS: 0, DONE: 0 }
+  const counts = { TO_DO: 0, IN_PROGRESS: 0, DONE: 0 }
   for (const task of matching) counts[task.status] += 1
-
-  const visible = matching
-    .filter((task) => status === 'ALL' || task.status === status)
-    .sort(COMPARATORS[sort])
-  return { visible, counts }
+  return { visible: matching.sort(COMPARATORS[sort]), counts }
 }
 
 export function isOverdue(task: Task, now = new Date()): boolean {

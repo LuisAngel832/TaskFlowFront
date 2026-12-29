@@ -1,5 +1,7 @@
+import { CircleAlert } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { controlBase, controlBox, controlHeight } from './control'
+import { Icon } from './Icon'
 
 interface ControlProps {
   id: string
@@ -31,7 +33,7 @@ export function Field({ label, required, hint, error, children }: Readonly<Field
           {required && <span aria-hidden> *</span>}
         </label>
         {hint && (
-          <span id={hintId} className="text-xs text-muted">
+          <span id={hintId} className="text-xs text-muted tabular-nums">
             {hint}
           </span>
         )}
@@ -43,8 +45,11 @@ export function Field({ label, required, hint, error, children }: Readonly<Field
         'aria-required': required,
       })}
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-danger">
-          {error}
+        <p id={errorId} role="alert" className="flex gap-1.5 text-sm text-danger">
+          <span className="flex h-5 items-center">
+            <Icon icon={CircleAlert} />
+          </span>
+          <span className="min-w-0 wrap-anywhere">{error}</span>
         </p>
       )}
     </div>

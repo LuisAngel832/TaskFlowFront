@@ -18,7 +18,7 @@ function ProjectSettings({ project, isOwner }: Readonly<ProjectContext>) {
         meta={{ label: 'Proyecto', value: project.projectName }}
         action={<TextLink to={`/projects/${project.id}`}>Volver al proyecto</TextLink>}
       />
-      <div className="flex flex-col gap-5 pb-5 md:gap-0 md:pb-0">
+      <div className="flex flex-col gap-6 pb-6 md:gap-0 md:pb-0">
         {isOwner && <DetailsSection project={project} />}
         <MembersSection project={project} isOwner={isOwner} />
         {isOwner ? (

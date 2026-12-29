@@ -4,12 +4,14 @@ import { targetHeight } from './control'
 import { Icon } from './Icon'
 
 const VARIANTS = {
-  primary: 'border-accent bg-accent text-surface hover:border-ink hover:bg-ink',
-  secondary: 'border-field bg-surface text-ink hover:border-ink',
-  ghost: 'border-transparent text-ink hover:bg-line',
-  danger: 'border-danger bg-danger text-surface hover:border-ink hover:bg-ink',
-  dangerGhost: 'border-transparent text-danger hover:bg-line',
+  primary: 'border-accent bg-accent text-surface enabled:hover:border-ink enabled:hover:bg-ink',
+  secondary: 'border-field bg-surface text-ink enabled:hover:border-ink enabled:hover:bg-canvas',
+  ghost: 'border-transparent text-ink enabled:hover:bg-sunken',
+  danger: 'border-danger bg-danger text-surface enabled:hover:border-ink enabled:hover:bg-ink',
+  dangerGhost: 'border-transparent text-danger enabled:hover:bg-danger-soft',
 } as const
+/** Sin color: una acción que aún no se puede usar no compite con las demás. */
+const UNAVAILABLE = 'border-line bg-sunken text-muted'
 
 interface ButtonProps extends ComponentProps<'button'> {
   variant?: keyof typeof VARIANTS
@@ -32,7 +34,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex ${targetHeight} items-center justify-center gap-2 rounded-control border px-3 font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex ${targetHeight} items-center justify-center gap-2 rounded-control border px-3 font-medium whitespace-nowrap disabled:cursor-not-allowed ${disabled && !loading ? UNAVAILABLE : VARIANTS[variant]} ${className}`}
       {...props}
     >
       {loading ? (

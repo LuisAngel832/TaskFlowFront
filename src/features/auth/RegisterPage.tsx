@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Button, Field, Input, Text } from '@/components/ui'
+import { Button, Field, Input, Notice } from '@/components/ui'
 import {
   PASSWORD_MAX,
   PASSWORD_MIN,
@@ -85,11 +85,7 @@ export function RegisterPage() {
             />
           )}
         </Field>
-        {errors.root && (
-          <Text role="alert" tone="danger">
-            {errors.root.message}
-          </Text>
-        )}
+        {errors.root && <Notice tone="danger">{errors.root.message}</Notice>}
         <Button type="submit" variant="primary" loading={isSubmitting}>
           Crear cuenta
         </Button>

@@ -23,7 +23,7 @@ const COLUMNS: DataListColumn<ProjectMember>[] = [
     header: 'Correo electrónico',
     width: 'minmax(0,1fr)',
     cell: ({ email }) => (
-      <Text as="span" tone="muted" className="pb-2 wrap-anywhere @4xl:pb-0">
+      <Text as="span" tone="muted" title={email} className="min-w-0 truncate pb-2 @4xl:pb-0">
         {email}
       </Text>
     ),
@@ -60,7 +60,7 @@ export function MembersSection({ project, isOwner }: Readonly<MembersSectionProp
   return (
     <Panel label="Miembros">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-5">
-        <Text as="h2" size="lg" weight="semibold">
+        <Text as="h2" size="section" weight="semibold">
           Miembros
         </Text>
         {isOwner && (

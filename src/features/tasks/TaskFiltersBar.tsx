@@ -3,9 +3,7 @@ import { TASK_PRIORITIES, TASK_STATUSES } from '@/services/types/task'
 import { TASK_SORTS, type TaskFilters, type TaskView } from './filters'
 import { PRIORITY_LABELS } from './labels'
 
-const STATUS_TABS = ['ALL', ...TASK_STATUSES] as const
 const STATUS_TAB_LABELS = {
-  ALL: 'Todas',
   TO_DO: 'Pendientes',
   IN_PROGRESS: 'En progreso',
   DONE: 'Hechas',
@@ -25,10 +23,11 @@ interface TaskFiltersBarProps {
 export function TaskFiltersBar({ filters, counts, onChange }: Readonly<TaskFiltersBarProps>) {
   return (
     <FilterBar
+      boardTabs
       tabs={
         <FilterTabs
-          label="Filtrar por estado"
-          options={STATUS_TABS}
+          label="Columna visible"
+          options={TASK_STATUSES}
           labels={STATUS_TAB_LABELS}
           counts={counts}
           value={filters.status}
