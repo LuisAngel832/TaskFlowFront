@@ -1,6 +1,14 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { taskKeys } from '@/features/tasks/queries'
 import { projectService } from '@/services/project.service'
+import { taskService } from '@/services/task.service'
 import type { Project, UpdateProjectRequest } from '@/services/types/project'
 
 export const projectKeys = {
@@ -20,11 +28,51 @@ export function useProjects() {
   })
 }
 
-export function useProject(projectId: number) {
-  return useQuery({
+const projectOptions = (projectId: number) =>
+  queryOptions({
     queryKey: projectKeys.detail(projectId),
     queryFn: ({ signal }) => projectService.get(projectId, signal),
   })
+
+export function useProject(projectId: number) {
+  const client = useQueryClient()
+  return useQuery({
+    ...projectOptions(projectId),
+    // Si la lista ya lo tiene, su cabecera se ve sin espera; la API confirma que sigue existiendo.
+    placeholderData: () =>
+      client.getQueryData<Project[]>(projectKeys.all)?.find(({ id }) => id === projectId),
+  })
+}
+
+/** Lo justo para no pedir un proyecto al pasar de largo por su enlace. */
+const HOVER_MS = 80
+
+/** Pide el proyecto y sus tareas al apuntar o enfocar cualquier enlace que lleve a él. */
+export function useProjectPrefetch() {
+  const client = useQueryClient()
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const prefetch = ({ target }: Event) => {
+      clearTimeout(timer)
+      const link = target instanceof Element && target.closest('a[href^="/projects/"]')
+      const projectId = Number(link && link.getAttribute('href')?.split('/')[2])
+      if (!Number.isSafeInteger(projectId) || projectId <= 0) return
+      timer = setTimeout(() => {
+        void client.prefetchQuery(projectOptions(projectId))
+        void client.prefetchQuery({
+          queryKey: taskKeys.list(projectId),
+          queryFn: ({ signal }) => taskService.listByProject(projectId, signal),
+        })
+      }, HOVER_MS)
+    }
+    document.addEventListener('pointerover', prefetch)
+    document.addEventListener('focusin', prefetch)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('pointerover', prefetch)
+      document.removeEventListener('focusin', prefetch)
+    }
+  }, [client])
 }
 
 export function useCreateProject() {

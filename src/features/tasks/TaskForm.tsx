@@ -25,6 +25,8 @@ import { useCreateTask, useDeleteTask, useUpdateTask } from './queries'
 import {
   createTaskSchema,
   editTaskSchema,
+  QUICK_DATES,
+  quickDueDate,
   TITLE_MAX,
   toCreateRequest,
   toFormErrors,
@@ -52,8 +54,10 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
     control,
     register,
     handleSubmit,
+    getValues,
     setError,
-    formState: { errors, isDirty, dirtyFields, isSubmitting },
+    setValue,
+    formState: { errors, isDirty, dirtyFields, isSubmitted, isSubmitting },
   } = useForm<TaskFormValues>({
     resolver: zodResolver(task ? editTaskSchema : createTaskSchema),
     defaultValues: toFormValues(task),
@@ -66,6 +70,13 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
     else if (isDirty) confirm('discard')
     else onClose()
   }, [cancel, confirm, confirming, isDirty, isSubmitting, onClose])
+
+  const setQuickDate = (days: number) => {
+    const { date, time } = quickDueDate(days, getValues('time'))
+    // La hora, primero: la fecha se valida con ella.
+    setValue('time', time, { shouldDirty: true, shouldValidate: isSubmitted })
+    setValue('date', date, { shouldDirty: true, shouldValidate: isSubmitted })
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -146,6 +157,13 @@ export function TaskForm({ projectId, task, instant, onClose }: Readonly<TaskFor
             <Field label="Hora" required error={errors.time?.message}>
               {(field) => <Input {...field} type="time" {...register('time')} />}
             </Field>
+            <fieldset aria-label="Fechas rápidas" className="col-span-2 -mt-1 flex flex-wrap gap-2">
+              {QUICK_DATES.map(({ label, days }) => (
+                <Button key={label} onClick={() => setQuickDate(days)}>
+                  {label}
+                </Button>
+              ))}
+            </fieldset>
           </div>
 
           {!task && (

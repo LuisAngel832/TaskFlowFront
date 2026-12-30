@@ -7,6 +7,7 @@ import { formatDueDate } from '@/lib/dates'
 import { applyFilters, isOverdue, readFilters, summarize } from './filters'
 import {
   createTaskSchema,
+  quickDueDate,
   toCreateRequest,
   toFormErrors,
   toFormValues,
@@ -155,6 +156,14 @@ describe('formulario', () => {
   it('usa el formato de fecha de cada endpoint', () => {
     expect(toCreateRequest(values).dueDate).toBe('2099-02-01T10:30:00')
     expect(toUpdateRequest(values, { time: true })).toEqual({ dueDate: '2099-02-01 10:30:00' })
+  })
+
+  it('las fechas rápidas conservan la hora y nunca quedan en el pasado', () => {
+    const now = new Date('2026-12-31T19:30:00')
+    expect(quickDueDate(1, '18:00', now)).toEqual({ date: '2027-01-01', time: '18:00' })
+    expect(quickDueDate(0, '20:00', now)).toEqual({ date: '2026-12-31', time: '20:00' })
+    expect(quickDueDate(0, '18:00', now)).toEqual({ date: '2026-12-31', time: '23:59' })
+    expect(quickDueDate(7, '', now)).toEqual({ date: '2027-01-07', time: '23:59' })
   })
 
   it('al crear omite los opcionales vacíos', () => {

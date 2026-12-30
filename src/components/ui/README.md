@@ -5,12 +5,12 @@ Catálogo congelado a partir de la vista aprobada del proyecto con sus tareas. L
 | Necesidad | Componente |
 |---|---|
 | Estructura y navegación | `AppShell`, `NavItem` |
-| Cabecera de página | `PageHeader`, `PageHeaderSkeleton` |
+| Cabecera de página; `link` queda junto al título también en el móvil | `PageHeader`, `PageHeaderSkeleton` |
 | Superficie de una sección y su aviso de error | `Panel`, `PanelAlert` |
 | Aviso junto a lo que lo provoca: error, éxito o información | `Notice` |
 | Tabla que pasa a filas apiladas; el título abre un panel (`onOpen`) o una página (`href`) | `DataList` |
 | Tablero de columnas con tarjetas arrastrables | `Board`, `BoardCard` |
-| Filtros | `FilterBar`, `FilterTabs`, `FilterSearch`, `FilterSelect` |
+| Filtros; con buscador, los selectores se pliegan cuando no caben | `FilterBar`, `FilterTabs`, `FilterSearch`, `FilterSelect` |
 | Botones y enlaces | `Button`, `IconButton`, `TextLink` |
 | Formularios | `Field` con `Input`, `Textarea` o `Select` |
 | Panel lateral | `Sheet`, `SheetBody`, `SheetFooter` |
@@ -21,7 +21,7 @@ Catálogo congelado a partir de la vista aprobada del proyecto con sus tareas. L
 | Acción con varias opciones que parece un botón, como «Mover» | `ActionSelect` |
 | Avance de un conjunto: cifras y barra | `Progress` |
 | Texto e iconos | `Text`, `Icon` |
-| Carga, vacío y error | `Skeleton`, `EmptyState`, `ErrorState` |
+| Carga, vacío (con `steps`, los primeros pasos) y error | `Skeleton`, `EmptyState`, `ErrorState` |
 
 ## Reglas
 

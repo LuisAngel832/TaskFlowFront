@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { ListPlus, MoveRight, TriangleAlert, UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -30,6 +30,24 @@ import { TaskFiltersBar } from './TaskFiltersBar'
 import { useTaskMoves } from './useTaskMoves'
 
 const HIGHLIGHT_MS = 1800
+
+const FIRST_STEPS = [
+  {
+    icon: ListPlus,
+    title: 'Crea las tareas',
+    text: 'Cada una con su prioridad y su fecha de vencimiento.',
+  },
+  {
+    icon: UserPlus,
+    title: 'Agrega a tu equipo',
+    text: 'En Ajustes, con el correo de cada persona.',
+  },
+  {
+    icon: MoveRight,
+    title: 'Muévelas al avanzar',
+    text: 'De Pendiente a En progreso y a Hecha.',
+  },
+]
 
 function TasksProgress({ tasks }: Readonly<{ tasks: Task[] }>) {
   const { done, overdue, total } = summarize(tasks)
@@ -114,6 +132,11 @@ export function TasksSection({
     )
   }
 
+  // Sin resultados o con el aviso de abajo, el botón ya está en el mensaje.
+  const canClear =
+    (filters.priority !== 'ALL' || filters.q.trim() !== '') &&
+    Boolean(view?.visible.length) &&
+    !savedIsHidden
   const clearFilters = () => updateFilters({ priority: 'ALL', q: '' })
 
   const message = () => {
@@ -130,7 +153,8 @@ export function TasksSection({
     if (tasks?.length === 0) {
       return (
         <EmptyState
-          title="Este proyecto no tiene tareas"
+          title={isOwner ? 'Pon en marcha el proyecto' : 'Este proyecto no tiene tareas'}
+          steps={isOwner ? FIRST_STEPS : undefined}
           action={
             isOwner && (
               <Button variant="primary" onClick={onCreate}>
@@ -139,9 +163,7 @@ export function TasksSection({
             )
           }
         >
-          {isOwner
-            ? 'Crea una con su prioridad y su fecha de vencimiento.'
-            : 'Aparecerán aquí cuando el propietario las cree.'}
+          {!isOwner && 'Aparecerán aquí cuando el propietario las cree.'}
         </EmptyState>
       )
     }
@@ -172,6 +194,7 @@ export function TasksSection({
             filters={{ ...filters, status: activeStatus }}
             counts={view?.counts}
             onChange={(key, value) => updateFilters({ [key]: value })}
+            onClear={canClear ? clearFilters : undefined}
           />
         </Panel>
       )}
