@@ -17,7 +17,9 @@ Catálogo congelado a partir de la vista aprobada del proyecto con sus tareas. L
 | Confirmación en el pie del panel | `ConfirmBar` |
 | Pares de término y valor | `DescriptionList`, `Description` |
 | Valor con icono; `emphasis` lo destaca o lo atenúa y `tone` le da el color de un estado | `Badge` |
-| Estado editable con color: `tone` y, en listas, `compact` | `Select` |
+| Estado editable con color, con `tone` | `Select` |
+| Acción con varias opciones que parece un botón, como «Mover» | `ActionSelect` |
+| Avance de un conjunto: cifras y barra | `Progress` |
 | Texto e iconos | `Text`, `Icon` |
 | Carga, vacío y error | `Skeleton`, `EmptyState`, `ErrorState` |
 
@@ -27,6 +29,7 @@ Catálogo congelado a partir de la vista aprobada del proyecto con sus tareas. L
 - **Sin controles propios:** nada de `<button>`, `<input>`, `<select>`, `<p>` y similares en las pantallas.
 - **El color nunca va solo:** un estado lleva siempre su icono y su texto. El acento es para acciones; `progress` y `done`, para estados.
 - **Arrastrar es un atajo:** cada `BoardCard` lleva un control que hace lo mismo con teclado. `@dnd-kit/core` solo se usa dentro de `Board`.
+- **Lo recién guardado se ve:** `highlightedId` resalta una tarjeta del tablero y la lleva a la vista. La pantalla lo retira al cabo de un momento.
 - **Los tokens** están en `src/styles/tokens.css` y son la única fuente de colores, tamaños de texto, radios y sombras.
 - **El tablero va sobre la página,** no dentro de un `Panel`: sus columnas ya son contenedores.
 - **Superficies:** `sunken` para lo que contiene tarjetas y para `hover`, `canvas` para la página y `surface` para paneles y tarjetas. Solo lleva sombra lo que está por encima: `card`, `drag` y `sheet`.

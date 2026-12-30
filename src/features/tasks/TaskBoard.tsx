@@ -13,11 +13,18 @@ interface TaskBoardProps {
   tasks: Task[] | undefined
   /** Columna visible cuando no caben las tres. */
   activeStatus: TaskStatus
+  highlightedId?: number
   onOpen: (taskId: string) => void
   onMove: (task: Task, status: TaskStatus) => void
 }
 
-export function TaskBoard({ tasks, activeStatus, onOpen, onMove }: Readonly<TaskBoardProps>) {
+export function TaskBoard({
+  tasks,
+  activeStatus,
+  highlightedId,
+  onOpen,
+  onMove,
+}: Readonly<TaskBoardProps>) {
   return (
     <Board
       items={tasks}
@@ -26,6 +33,7 @@ export function TaskBoard({ tasks, activeStatus, onOpen, onMove }: Readonly<Task
       columnOf={(task) => task.status}
       activeColumn={activeStatus}
       emptyLabel="Sin tareas"
+      highlightedId={highlightedId}
       onMove={onMove}
     >
       {(task) => <TaskCard task={task} onOpen={onOpen} onStatusChange={onMove} />}

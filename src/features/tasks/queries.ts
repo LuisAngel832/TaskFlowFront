@@ -1,10 +1,12 @@
 import {
+  hashKey,
   useMutation,
   useQuery,
   useQueryClient,
   type QueryClient,
   type UseMutationOptions,
 } from '@tanstack/react-query'
+import { useEffect, useEffectEvent } from 'react'
 import { taskService } from '@/services/task.service'
 import type {
   CreateTaskRequest,
@@ -101,9 +103,27 @@ export function useChangeStatus(projectId: number) {
   return useMutation(changeStatusOptions(useQueryClient(), projectId))
 }
 
+const saveKey = (projectId: number) => ['save-task', projectId]
+
+/** Avisa de cada tarea creada o editada en el proyecto, venga del panel que venga. */
+export function useSavedTask(projectId: number, onSaved: (task: Task) => void) {
+  const client = useQueryClient()
+  const notify = useEffectEvent(onSaved)
+  useEffect(() => {
+    const key = hashKey(saveKey(projectId))
+    return client.getMutationCache().subscribe((event) => {
+      if (event.type !== 'updated' || event.action.type !== 'success') return
+      if (hashKey(event.mutation.options.mutationKey ?? []) === key) {
+        notify(event.action.data as Task)
+      }
+    })
+  }, [client, projectId])
+}
+
 export function useCreateTask(projectId: number) {
   const client = useQueryClient()
   return useMutation({
+    mutationKey: saveKey(projectId),
     mutationFn: (body: Omit<CreateTaskRequest, 'projectId'>) =>
       taskService.create({ projectId, ...body }),
     onSuccess: (created) => {
@@ -116,6 +136,7 @@ export function useCreateTask(projectId: number) {
 export function useUpdateTask(projectId: number, taskId: number) {
   const client = useQueryClient()
   return useMutation({
+    mutationKey: saveKey(projectId),
     mutationFn: (body: UpdateTaskRequest) => taskService.update(taskId, body),
     onSuccess: (updated) => {
       patchTask(client, projectId, taskId, updated)

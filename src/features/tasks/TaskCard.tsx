@@ -1,10 +1,10 @@
 import { TriangleAlert } from 'lucide-react'
-import { BoardCard, Icon, Text } from '@/components/ui'
+import { ActionSelect, BoardCard, Icon, Text } from '@/components/ui'
 import { formatDueDate, formatShortDate } from '@/lib/dates'
-import type { Task, TaskStatus } from '@/services/types/task'
+import { TASK_STATUSES, type Task, type TaskStatus } from '@/services/types/task'
 import { PriorityBadge } from './badges'
 import { isOverdue } from './filters'
-import { StatusSelect } from './StatusSelect'
+import { STATUS_LABELS } from './labels'
 
 function DueDate({ task }: Readonly<{ task: Task }>) {
   const overdue = isOverdue(task)
@@ -42,7 +42,14 @@ export function TaskCard({ task, onOpen, onStatusChange }: Readonly<TaskCardProp
       muted={task.status === 'DONE'}
       onOpen={() => onOpen(String(task.id))}
       control={
-        <StatusSelect compact task={task} onChange={(status) => onStatusChange(task, status)} />
+        <ActionSelect
+          text="Mover"
+          aria-label={`Mover «${task.taskName}» a otra columna`}
+          options={TASK_STATUSES}
+          labels={STATUS_LABELS}
+          value={task.status}
+          onChange={(event) => onStatusChange(task, event.target.value as TaskStatus)}
+        />
       }
     >
       <PriorityBadge priority={task.priority} />

@@ -11,6 +11,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
+import { GripVertical } from 'lucide-react'
 import {
   useEffect,
   useLayoutEffect,
@@ -21,6 +22,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from './Icon'
 import { Skeleton } from './States'
 
 export interface BoardColumn<C extends string> {
@@ -38,6 +40,8 @@ interface BoardProps<T extends { id: number }, C extends string> {
   /** Columna visible cuando no caben todas. */
   activeColumn: C
   emptyLabel: string
+  /** Tarjeta que se acaba de guardar o mover: se resalta y se lleva a la vista. */
+  highlightedId?: number
   onMove: (item: T, column: C) => void
   /** Contenido de cada tarjeta: un `BoardCard`. */
   children: (item: T) => ReactNode
@@ -70,6 +74,7 @@ export function Board<T extends { id: number }, C extends string>({
   columnOf,
   activeColumn,
   emptyLabel,
+  highlightedId,
   onMove,
   children,
 }: Readonly<BoardProps<T, C>>) {
@@ -150,6 +155,7 @@ export function Board<T extends { id: number }, C extends string>({
                   <DraggableItem
                     key={item.id}
                     id={item.id}
+                    highlighted={item.id === highlightedId}
                     boardRef={boardRef}
                     returnFocusRef={returnFocusRef}
                     lastFocusedRef={lastFocusedRef}
@@ -242,6 +248,7 @@ interface ReturnFocus {
 
 interface DraggableItemProps {
   id: number
+  highlighted: boolean
   boardRef: RefObject<HTMLDivElement | null>
   returnFocusRef: RefObject<ReturnFocus | null>
   /** Última tarjeta que tuvo el foco: la que abrió el panel, si hay uno. */
@@ -261,6 +268,7 @@ function canDrag({ target, currentTarget }: SyntheticEvent) {
 
 function DraggableItem({
   id,
+  highlighted,
   boardRef,
   returnFocusRef,
   lastFocusedRef,
@@ -298,6 +306,12 @@ function DraggableItem({
     return () => dialog.removeEventListener('close', restore)
   }, [id, lastFocusedRef])
 
+  useEffect(() => {
+    if (!highlighted) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [highlighted])
+
   const dragListeners = Object.fromEntries(
     Object.entries(listeners).map(([name, start]) => [
       name,
@@ -313,7 +327,8 @@ function DraggableItem({
         ref.current = node
         setNodeRef(node)
       }}
-      className={isDragging ? 'opacity-40' : ''}
+      data-highlighted={highlighted || undefined}
+      className={`group scroll-my-4 ${isDragging ? 'opacity-40' : ''}`}
       onFocus={() => {
         lastFocusedRef.current = id
       }}
@@ -331,7 +346,7 @@ interface BoardCardProps {
   /** Atenúa las tarjetas que ya no requieren atención. */
   muted?: boolean
   onOpen: () => void
-  /** Control que mueve la tarjeta sin arrastrarla: un `Select` compacto. */
+  /** Control que mueve la tarjeta sin arrastrarla: un `ActionSelect`. */
   control: ReactNode
   /** Datos breves bajo el título. */
   children: ReactNode
@@ -348,24 +363,30 @@ export function BoardCard({
 }: Readonly<BoardCardProps>) {
   return (
     <article
-      className={`relative flex flex-col gap-2 p-3 pb-2 transition-colors select-none hover:border-field ${CARD}`}
+      className={`relative flex flex-col gap-1 p-3 pb-2 transition-colors select-none group-data-highlighted:border-accent group-data-highlighted:bg-accent-soft hover:border-field ${CARD}`}
     >
-      <h3 className="flex">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={onOpen}
-          className={`text-left font-medium wrap-anywhere underline-offset-4 after:absolute after:-inset-px after:rounded-card hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent @2xl:after:cursor-grab ${
-            muted ? 'text-muted' : ''
-          }`}
-        >
-          <span className="line-clamp-3">{title}</span>
-        </button>
-      </h3>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">{children}</div>
-      <div className="flex items-center justify-between gap-2">
-        <div className="relative w-40">{control}</div>
-        <span className="font-mono text-sm text-muted">{reference}</span>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="flex min-w-0">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={onOpen}
+            className={`text-left font-medium wrap-anywhere underline-offset-4 after:absolute after:-inset-px after:rounded-card hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent @2xl:after:cursor-grab ${
+              muted ? 'text-muted' : ''
+            }`}
+          >
+            <span className="line-clamp-3">{title}</span>
+          </button>
+        </h3>
+        {/* Señal de que se arrastra; agarra toda la tarjeta. Sin columnas a la vista no hay destino. */}
+        <span className="-mr-1 hidden h-5 items-center text-field @2xl:flex">
+          <Icon icon={GripVertical} />
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 text-sm">
+        <span className="font-mono text-muted">{reference}</span>
+        {children}
+        <div className="relative -mr-2 ml-auto">{control}</div>
       </div>
     </article>
   )
