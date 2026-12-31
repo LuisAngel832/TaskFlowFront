@@ -30,7 +30,7 @@ Catálogo congelado a partir de la vista aprobada del proyecto con sus tareas. L
 - **El color nunca va solo:** un estado lleva siempre su icono y su texto. El acento es para acciones; `progress` y `done`, para estados.
 - **Arrastrar es un atajo:** cada `BoardCard` lleva un control que hace lo mismo con teclado. `@dnd-kit/core` solo se usa dentro de `Board`.
 - **Lo recién guardado se ve:** `highlightedId` resalta una tarjeta del tablero y la lleva a la vista. La pantalla lo retira al cabo de un momento.
-- **Los tokens** están en `src/styles/tokens.css` y son la única fuente de colores, tamaños de texto, radios y sombras.
+- **Los tokens** están en `src/styles/tokens.css` y son la única fuente de colores, tamaños de texto, radios y sombras. Cada color lleva su valor claro y su valor oscuro: nunca uses `dark:`.
 - **El tablero va sobre la página,** no dentro de un `Panel`: sus columnas ya son contenedores.
 - **Superficies:** `sunken` para lo que contiene tarjetas y para `hover`, `canvas` para la página y `surface` para paneles y tarjetas. Solo lleva sombra lo que está por encima: `card`, `drag` y `sheet`.
 - **Espacios:** 1-2 dentro de un elemento, 3-4 entre elementos, 6 entre bloques y 8 entre secciones. El margen lateral de la página lo pone `AppShell`.

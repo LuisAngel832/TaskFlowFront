@@ -1,25 +1,31 @@
-/* Única fuente de verdad del diseño. Se anulan las escalas de Tailwind para que solo existan estos valores. */
+/*
+ * Única fuente de verdad del diseño. Se anulan las escalas de Tailwind para que solo existan estos valores.
+ * Cada color es light-dark(claro, oscuro); `color-scheme`, en index.css, decide cuál se ve.
+ */
 @theme {
   --color-*: initial;
   /* Superficies, de abajo arriba: hundida, fondo y superficie. Lo elevado añade una sombra. */
-  --color-sunken: #ececee;
-  --color-canvas: #f4f4f5;
-  --color-surface: #ffffff;
-  --color-line: #d4d4d8;
-  --color-ink: #09090b;
+  --color-sunken: light-dark(#ececee, #08080a);
+  --color-canvas: light-dark(#f4f4f5, #111113);
+  --color-surface: light-dark(#ffffff, #1b1b1e);
+  --color-line: light-dark(#d4d4d8, #34343a);
+  --color-ink: light-dark(#09090b, #f4f4f5);
   /* Cumple AA (4,5:1) también sobre la superficie hundida. */
-  --color-muted: #5b5b64;
-  --color-accent: #0f766e;
-  --color-accent-soft: #e8f3f1;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
+  --color-muted: light-dark(#5b5b64, #a4a4ae);
+  --color-accent: light-dark(#0f766e, #3dc2b1);
+  --color-accent-soft: light-dark(#e8f3f1, #12302d);
+  --color-danger: light-dark(#b91c1c, #f98080);
+  --color-danger-soft: light-dark(#fef2f2, #371a1c);
   /* Los campos necesitan 3:1 de contraste con el fondo; --color-line no llega. */
-  --color-field: #71717a;
+  --color-field: light-dark(#71717a, #80808a);
   /* Estados de una tarea: texto e icono sobre su fondo suave. El acento queda para las acciones. */
-  --color-progress: #1d4ed8;
-  --color-progress-soft: #eff4ff;
-  --color-done: #166534;
-  --color-done-soft: #eef6f0;
+  --color-progress: light-dark(#1d4ed8, #8bb0fb);
+  --color-progress-soft: light-dark(#eff4ff, #1a2645);
+  --color-done: light-dark(#166534, #74c694);
+  --color-done-soft: light-dark(#eef6f0, #16301f);
+
+  /* Velo que cubre la página bajo un panel lateral. */
+  --color-backdrop: light-dark(rgb(9 9 11 / 0.4), rgb(0 0 0 / 0.65));
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -48,9 +54,9 @@
   --radius-panel: 10px;
 
   --shadow-*: initial;
-  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.06);
-  --shadow-drag: 0 6px 16px -4px rgb(9 9 11 / 0.18);
-  --shadow-sheet: 0 0 32px rgb(9 9 11 / 0.14);
+  --shadow-card: 0 1px 2px light-dark(rgb(9 9 11 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow-drag: 0 6px 16px -4px light-dark(rgb(9 9 11 / 0.18), rgb(0 0 0 / 0.7));
+  --shadow-sheet: 0 0 32px light-dark(rgb(9 9 11 / 0.14), rgb(0 0 0 / 0.6));
 
   /*
    * Múltiplos de 4px: 1-2 dentro de un elemento, 3-4 entre elementos,

@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#FAFAFA" />
+    <meta name="theme-color" content="#f4f4f5" />
+    <script>
+      // Antes de pintar, para que no se vea un destello del otro tema. El resto, en src/lib/theme.ts.
+      try {
+        const theme = localStorage.getItem('taskflow.theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {
+        // Sin almacenamiento, manda el sistema.
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>TaskFlow</title>
   </head>

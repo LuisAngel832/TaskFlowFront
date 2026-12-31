@@ -2,6 +2,17 @@
 @import './tokens.css';
 
 @layer base {
+  /* Sin elección guardada, manda el sistema. `data-theme` lo pone src/lib/theme.ts. */
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-canvas font-sans text-base text-ink antialiased;
   }
