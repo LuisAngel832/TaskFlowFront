@@ -4,9 +4,10 @@ import { taskService } from '@/services/task.service'
 import { ApiError } from '@/services/types/error'
 import type { Task } from '@/services/types/task'
 import { formatDueDate } from '@/lib/dates'
-import { applyFilters, isOverdue, readFilters } from './filters'
+import { applyFilters, isOverdue, readFilters, summarize } from './filters'
 import {
   createTaskSchema,
+  quickDueDate,
   toCreateRequest,
   toFormErrors,
   toFormValues,
@@ -73,6 +74,17 @@ describe('filtros', () => {
     expect(due('2027-01-03')).toBe('En 7 días')
     expect(due('2027-01-04')).toBe('4 ene 2027')
     expect(due('2026-12-26')).toBe('26 dic')
+  })
+
+  it('el avance cuenta todas las tareas, y como vencidas solo las que faltan', () => {
+    const now = new Date('2026-06-15T12:00:00')
+    const tasks = [
+      task(1, { status: 'DONE', dueDate: '2026-06-01T10:00' }),
+      task(2, { dueDate: '2026-06-01T10:00' }),
+      task(3, { status: 'IN_PROGRESS', dueDate: '2026-06-20T10:00' }),
+    ]
+    expect(summarize(tasks, now)).toEqual({ done: 1, overdue: 1, total: 3 })
+    expect(summarize([], now)).toEqual({ done: 0, overdue: 0, total: 0 })
   })
 
   it('una tarea hecha nunca está vencida', () => {
@@ -144,6 +156,14 @@ describe('formulario', () => {
   it('usa el formato de fecha de cada endpoint', () => {
     expect(toCreateRequest(values).dueDate).toBe('2099-02-01T10:30:00')
     expect(toUpdateRequest(values, { time: true })).toEqual({ dueDate: '2099-02-01 10:30:00' })
+  })
+
+  it('las fechas rápidas conservan la hora y nunca quedan en el pasado', () => {
+    const now = new Date('2026-12-31T19:30:00')
+    expect(quickDueDate(1, '18:00', now)).toEqual({ date: '2027-01-01', time: '18:00' })
+    expect(quickDueDate(0, '20:00', now)).toEqual({ date: '2026-12-31', time: '20:00' })
+    expect(quickDueDate(0, '18:00', now)).toEqual({ date: '2026-12-31', time: '23:59' })
+    expect(quickDueDate(7, '', now)).toEqual({ date: '2027-01-07', time: '23:59' })
   })
 
   it('al crear omite los opcionales vacíos', () => {

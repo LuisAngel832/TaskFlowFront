@@ -7,5 +7,6 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // El CORS de la API solo admite http://localhost:5173 por defecto.
   server: { port: 5173, strictPort: true },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  // Con `css`, los tests pueden leer los tokens.
+  test: { environment: 'node', include: ['src/**/*.test.ts'], css: true },
 })

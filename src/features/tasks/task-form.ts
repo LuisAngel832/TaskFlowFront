@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { splitApiDate, toCreateDueDate, toUpdateDueDate } from '@/lib/dates'
+import { splitApiDate, toCreateDueDate, toDateInput, toUpdateDueDate } from '@/lib/dates'
 import type { FieldError } from '@/lib/form-errors'
 import { ApiError } from '@/services/types/error'
 import {
@@ -42,6 +42,20 @@ export const createTaskSchema = baseSchema.refine(
     },
   },
 )
+
+/** Accesos para no abrir el calendario, en días desde hoy. */
+export const QUICK_DATES = [
+  { label: 'Hoy', days: 0 },
+  { label: 'Mañana', days: 1 },
+  { label: 'En una semana', days: 7 },
+] as const
+
+/** Conserva la hora elegida, salvo que ese día ya haya pasado: entonces, la última. */
+export function quickDueDate(days: number, time: string, now = new Date()) {
+  const date = toDateInput(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days))
+  const usable = time !== '' && new Date(`${date}T${time}`) > now
+  return { date, time: usable ? time : '23:59' }
+}
 
 export function toFormValues(task?: Task): TaskFormValues {
   if (!task) {

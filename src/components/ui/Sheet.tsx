@@ -70,7 +70,7 @@ export function Sheet({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`fixed inset-y-0 m-0 h-dvh max-h-none max-w-none bg-surface text-ink shadow-sheet backdrop:bg-ink/40 ${
+      className={`fixed inset-y-0 m-0 h-dvh max-h-none max-w-none bg-surface text-ink shadow-sheet backdrop:bg-backdrop ${
         side === 'right'
           ? 'right-0 left-auto w-full border-line md:w-112 md:border-l'
           : 'left-0 w-72 border-r border-line'

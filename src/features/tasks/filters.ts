@@ -61,6 +61,15 @@ export function applyFilters(tasks: Task[], { priority, sort, q }: TaskFilters):
   return { visible: matching.toSorted(COMPARATORS[sort]), counts }
 }
 
+/** Avance del proyecto entero, sin contar los filtros. */
+export function summarize(tasks: Task[], now = new Date()) {
+  return {
+    done: tasks.filter(({ status }) => status === 'DONE').length,
+    overdue: tasks.filter((task) => isOverdue(task, now)).length,
+    total: tasks.length,
+  }
+}
+
 export function isOverdue(task: Task, now = new Date()): boolean {
   return task.status !== 'DONE' && new Date(task.dueDate) < now
 }

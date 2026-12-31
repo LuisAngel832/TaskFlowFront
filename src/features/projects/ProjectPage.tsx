@@ -38,15 +38,13 @@ function ProjectView({ projectId, project, isOwner }: Readonly<ProjectContext>) 
           title={project.projectName}
           description={project.description}
           meta={{ label: 'Propietario', value: project.ownerEmail }}
+          link={<TextLink to={`/projects/${projectId}/settings`}>Ajustes</TextLink>}
           action={
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-5">
-              <TextLink to={`/projects/${projectId}/settings`}>Ajustes</TextLink>
-              {isOwner && (
-                <Button variant="primary" icon={Plus} onClick={createTask}>
-                  Nueva tarea
-                </Button>
-              )}
-            </div>
+            isOwner && (
+              <Button variant="primary" icon={Plus} onClick={createTask}>
+                Nueva tarea
+              </Button>
+            )
           }
         />
       ) : (

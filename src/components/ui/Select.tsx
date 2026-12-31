@@ -1,38 +1,29 @@
 import { ChevronDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
-import { controlBase, controlBox, controlHeight } from './control'
+import { controlBase, controlBox, controlHeight, targetHeight } from './control'
 
 /** Color del valor elegido. Acompaña siempre a su texto y a su icono. */
 const TONES = {
   neutral: {
     text: 'text-ink',
     box: controlBox,
-    tag: 'before:border-line hover:before:border-field',
   },
   progress: {
     text: 'text-progress',
     box: 'border-progress bg-progress-soft hover:border-ink',
-    tag: 'before:border-progress-soft before:bg-progress-soft hover:before:border-progress',
   },
   done: {
     text: 'text-done',
     box: 'border-done bg-done-soft hover:border-ink',
-    tag: 'before:border-done-soft before:bg-done-soft hover:before:border-done',
   },
 } as const
 export type SelectTone = keyof typeof TONES
-
-/** La etiqueta visible es más baja que el control, que conserva su altura para pulsarlo. */
-const TAG =
-  'before:absolute before:inset-x-0 before:inset-y-1 before:rounded-control before:border before:transition-colors pointer-coarse:before:inset-y-1.5'
 
 interface SelectProps<T extends string> extends Omit<ComponentProps<'select'>, 'children'> {
   options: readonly T[]
   labels: Record<T, string>
   icon?: ReactNode
   tone?: SelectTone
-  /** Etiqueta compacta: para repetirlo en cada fila de una lista. */
-  compact?: boolean
 }
 
 export function Select<T extends string>({
@@ -40,23 +31,18 @@ export function Select<T extends string>({
   labels,
   icon,
   tone = 'neutral',
-  compact = false,
   className = '',
   ...props
 }: Readonly<SelectProps<T>>) {
-  const { text, box, tag } = TONES[tone]
+  const { text, box } = TONES[tone]
   const start = icon ? 'pl-8.5' : 'pl-3'
-  const shape = compact
-    ? 'border-transparent bg-transparent pr-7 pl-7.5 font-medium'
-    : `${box} pr-8 ${start}`
-  const background = compact ? `${TAG} ${tag}` : ''
 
   return (
     <span
-      className={`relative inline-flex w-full items-center transition-colors ${text} ${background} ${className}`}
+      className={`relative inline-flex w-full items-center transition-colors ${text} ${className}`}
     >
       <select
-        className={`relative truncate ${controlBase} ${controlHeight} appearance-none ${shape}`}
+        className={`relative truncate ${controlBase} ${controlHeight} appearance-none ${box} pr-8 ${start}`}
         {...props}
       >
         {options.map((option) => (
@@ -66,16 +52,48 @@ export function Select<T extends string>({
         ))}
       </select>
       {icon && (
-        <span className={`pointer-events-none absolute ${compact ? 'left-2' : 'left-2.5'}`}>
-          {icon}
-        </span>
+        <span className="pointer-events-none absolute left-2.5">{icon}</span>
       )}
       <ChevronDown
         aria-hidden
         size={16}
         strokeWidth={1.5}
-        className={`pointer-events-none absolute ${compact ? 'right-1.5' : 'right-2.5 text-muted'}`}
+        className="pointer-events-none absolute right-2.5 text-muted"
       />
+    </span>
+  )
+}
+
+interface ActionSelectProps<T extends string> extends Omit<ComponentProps<'select'>, 'children'> {
+  /** Texto visible. El `aria-label` debe empezar por él y decir sobre qué actúa. */
+  text: string
+  options: readonly T[]
+  labels: Readonly<Record<T, string>>
+}
+
+/** Acción con varias opciones, como «Mover». Parece un botón y se maneja como un `<select>`. */
+export function ActionSelect<T extends string>({
+  text,
+  options,
+  labels,
+  ...props
+}: Readonly<ActionSelectProps<T>>) {
+  return (
+    <span className="relative inline-flex">
+      <select className="peer absolute inset-0 size-full appearance-none opacity-0" {...props}>
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-surface text-ink">
+            {labels[option]}
+          </option>
+        ))}
+      </select>
+      <span
+        aria-hidden
+        className={`pointer-events-none inline-flex ${targetHeight} items-center gap-1 rounded-control px-2 text-sm font-medium text-muted transition-colors peer-hover:bg-sunken peer-hover:text-ink peer-focus-visible:bg-sunken peer-focus-visible:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-accent`}
+      >
+        {text}
+        <ChevronDown size={16} strokeWidth={1.5} />
+      </span>
     </span>
   )
 }

@@ -1,6 +1,6 @@
-import { Search, X } from 'lucide-react'
-import { useRef, type ComponentProps, type ReactNode } from 'react'
-import { IconButton } from './Button'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { Button, IconButton } from './Button'
 import { targetHeight } from './control'
 import { Input } from './Field'
 import { Icon } from './Icon'
@@ -8,18 +8,34 @@ import { Select } from './Select'
 
 interface FilterBarProps {
   tabs: ReactNode
-  /** Con buscador, las pestañas ocupan su propia línea. */
+  /** Con buscador, las pestañas ocupan su propia línea y, si no caben, los selectores se pliegan. */
   search?: ReactNode
+  /** Cuántos selectores filtran: se dice en el botón que los despliega. */
+  activeCount?: number
+  /** Solo cuando hay algo que quitar. */
+  onClear?: () => void
   /** Las pestañas eligen la columna de un `Board` y sobran cuando se ven todas. */
   boardTabs?: boolean
   children: ReactNode
 }
 
 /** Barra superior de un `Panel`, o su único contenido: pestañas, buscador y selectores. */
-export function FilterBar({ tabs, search, boardTabs, children }: Readonly<FilterBarProps>) {
-  const selects = (
-    <div className="grid grid-cols-2 gap-3 *:only:col-span-2 @md:flex">{children}</div>
-  )
+export function FilterBar({
+  tabs,
+  search,
+  activeCount = 0,
+  onClear,
+  boardTabs,
+  children,
+}: Readonly<FilterBarProps>) {
+  const selectsId = useId()
+  const [open, setOpen] = useState(false)
+  const controlsRef = useRef<HTMLDivElement>(null)
+  // El botón desaparece al pulsarlo: el foco se queda en la barra.
+  const clear = () => {
+    onClear?.()
+    controlsRef.current?.focus()
+  }
 
   if (search) {
     return (
@@ -29,9 +45,43 @@ export function FilterBar({ tabs, search, boardTabs, children }: Readonly<Filter
         >
           {tabs}
         </div>
-        <div className="flex flex-col gap-3 px-4 py-3 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5">
-          <div className="@4xl:w-72">{search}</div>
-          {selects}
+        <div
+          ref={controlsRef}
+          tabIndex={-1}
+          className="flex flex-col gap-3 px-4 py-3 outline-none @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:px-5"
+        >
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1 @4xl:w-72 @4xl:flex-none">{search}</div>
+            <Button
+              icon={SlidersHorizontal}
+              aria-expanded={open}
+              aria-controls={selectsId}
+              className="@md:hidden"
+              onClick={() => setOpen(!open)}
+            >
+              Filtros
+              {activeCount > 0 && (
+                <span className="rounded-control bg-accent-soft px-1.5 font-mono text-xs text-accent">
+                  {activeCount}
+                </span>
+              )}
+            </Button>
+          </div>
+          <div
+            className={`${open || onClear ? 'flex' : 'hidden @md:flex'} flex-col gap-3 @md:flex-row @4xl:flex-row-reverse`}
+          >
+            <div
+              id={selectsId}
+              className={`${open ? 'grid' : 'hidden'} grid-cols-2 gap-3 @md:flex`}
+            >
+              {children}
+            </div>
+            {onClear && (
+              <Button variant="ghost" icon={X} className="-ml-3 self-start @md:ml-0" onClick={clear}>
+                Quitar filtros
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     )
@@ -40,7 +90,7 @@ export function FilterBar({ tabs, search, boardTabs, children }: Readonly<Filter
   return (
     <div className="flex flex-col gap-2 border-b border-line px-4 pt-1 pb-3 last:border-b-0 @4xl:flex-row @4xl:justify-between @4xl:px-5 @4xl:py-0">
       {tabs}
-      <div className="@4xl:py-2.5">{selects}</div>
+      <div className="grid grid-cols-2 gap-3 *:only:col-span-2 @md:flex @4xl:py-2.5">{children}</div>
     </div>
   )
 }

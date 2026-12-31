@@ -18,12 +18,21 @@ interface TaskFiltersBarProps {
   filters: TaskFilters
   counts?: TaskView['counts']
   onChange: (key: keyof TaskFilters, value: string) => void
+  /** Solo cuando hay filtros que quitar. */
+  onClear?: () => void
 }
 
-export function TaskFiltersBar({ filters, counts, onChange }: Readonly<TaskFiltersBarProps>) {
+export function TaskFiltersBar({
+  filters,
+  counts,
+  onChange,
+  onClear,
+}: Readonly<TaskFiltersBarProps>) {
   return (
     <FilterBar
       boardTabs
+      activeCount={filters.priority === 'ALL' ? 0 : 1}
+      onClear={onClear}
       tabs={
         <FilterTabs
           label="Columna visible"
